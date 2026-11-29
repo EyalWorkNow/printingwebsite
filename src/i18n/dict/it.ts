@@ -454,7 +454,6 @@ const it: Dict = {
     deleteButton: "Elimina l’account definitivamente",
     deleteConfirm: "Eliminare l’account? L’operazione è irreversibile.",
     google: "Continua con Google",
-    apple: "Continua con Apple",
     or: "oppure",
     checkoutHint: "Accedi per ordinare: l’ordine viene salvato nel tuo account e i tuoi dati vengono compilati.",
     checkoutLogin: "Accedi",

@@ -454,7 +454,6 @@ const de: Dict = {
     deleteButton: "Konto endgültig löschen",
     deleteConfirm: "Konto löschen? Das kann nicht rückgängig gemacht werden.",
     google: "Weiter mit Google",
-    apple: "Weiter mit Apple",
     or: "oder",
     checkoutHint: "Bitte melden Sie sich an, um zu bestellen – die Bestellung wird in Ihrem Konto gespeichert und Ihre Daten werden ausgefüllt.",
     checkoutLogin: "Anmelden",

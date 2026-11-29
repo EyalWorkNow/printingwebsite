@@ -454,7 +454,6 @@ const en: Dict = {
     deleteButton: "Delete account permanently",
     deleteConfirm: "Delete your account? This can't be undone.",
     google: "Continue with Google",
-    apple: "Continue with Apple",
     or: "or",
     checkoutHint: "Please sign in to place an order — your order is saved to your account and your details are filled in.",
     checkoutLogin: "Sign in",

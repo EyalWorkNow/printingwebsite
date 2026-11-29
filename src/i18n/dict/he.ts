@@ -455,7 +455,6 @@ const he = {
     deleteButton: "מחיקת החשבון לצמיתות",
     deleteConfirm: "למחוק את החשבון? אי אפשר לבטל.",
     google: "המשך עם Google",
-    apple: "המשך עם Apple",
     or: "או",
     checkoutHint: "כדי להזמין צריך להתחבר לחשבון — כך ההזמנה נשמרת אצלך והפרטים מתמלאים אוטומטית.",
     checkoutLogin: "התחברות",

@@ -9,7 +9,7 @@ const config = {
   appId: "1:529022576701:web:faba85b78e3fbad288a254",
 };
 
-/** Google / Apple popup → Firebase ID token (the server verifies it and opens our session). Firebase loads only on click.
+/** Google sign-in → Firebase ID token (the server verifies it and opens our session). Firebase loads only on click.
  *  ponytail: no Analytics — it would need a cookie-consent banner; add with one. */
 const load = () => Promise.all([import("firebase/app"), import("firebase/auth")]);
 /** Load the SDK ahead of the click. */
@@ -20,13 +20,11 @@ async function authOf() {
   return { a, auth: a.getAuth(getApps()[0] ?? initializeApp({ ...config, authDomain: location.host })) };
 }
 
-/** Same-tab sign-in (Google / Apple): leaves for the provider and comes back to this page. The handler runs on our
+/** Same-tab Google sign-in: leaves for the provider and comes back to this page. The handler runs on our
  *  own domain (/__/auth proxy), so it works with Chrome's storage partitioning and on iPhone (no popup). */
-export async function startSignIn(provider: "google" | "apple") {
+export async function startSignIn() {
   const { a, auth } = await authOf();
-  const apple = new a.OAuthProvider("apple.com");
-  apple.addScope("email"); apple.addScope("name");
-  await a.signInWithRedirect(auth, provider === "google" ? new a.GoogleAuthProvider() : apple);
+  await a.signInWithRedirect(auth, new a.GoogleAuthProvider());
 }
 
 /** Back from the provider: its ID token (null when this page load isn't a sign-in return). */

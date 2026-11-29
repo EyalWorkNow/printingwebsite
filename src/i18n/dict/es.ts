@@ -454,7 +454,6 @@ const es: Dict = {
     deleteButton: "Eliminar la cuenta definitivamente",
     deleteConfirm: "¿Eliminar tu cuenta? No se puede deshacer.",
     google: "Continuar con Google",
-    apple: "Continuar con Apple",
     or: "o",
     checkoutHint: "Inicia sesión para hacer un pedido: el pedido se guarda en tu cuenta y tus datos se rellenan.",
     checkoutLogin: "Entrar",

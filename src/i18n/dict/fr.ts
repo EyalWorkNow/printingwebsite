@@ -454,7 +454,6 @@ const fr: Dict = {
     deleteButton: "Supprimer définitivement le compte",
     deleteConfirm: "Supprimer votre compte ? C’est irréversible.",
     google: "Continuer avec Google",
-    apple: "Continuer avec Apple",
     or: "ou",
     checkoutHint: "Connectez-vous pour commander : la commande est enregistrée dans votre compte et vos informations sont remplies.",
     checkoutLogin: "Se connecter",
