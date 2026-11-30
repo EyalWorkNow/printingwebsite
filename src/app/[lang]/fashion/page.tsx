@@ -7,7 +7,8 @@ import { FashionHero } from "@/fashion/hero";
 import { FASHION_CATALOG as cat, gallery } from "@/fashion/catalog";
 import { FashionCard, NEW_IN, GRID } from "@/fashion/card";
 
-const PERKS = [[Truck, "משלוח חינם מעל ₪300", "שליח עד הבית תוך 1–3 ימי עסקים"], [RotateCcw, "החלפה והחזרה תוך 14 יום", "לא מתאים? מחליפים בלי שאלות"], [ShieldCheck, "קנייה בטוחה", "תשלום אחרי אישור טלפוני של ההזמנה"]] as const;
+// [icon, title, text, short title for phones]
+const PERKS = [[Truck, "משלוח חינם מעל ₪300", "שליח עד הבית תוך 1–3 ימי עסקים", "משלוח חינם מ־₪300"], [RotateCcw, "החלפה והחזרה תוך 14 יום", "לא מתאים? מחליפים בלי שאלות", "החזרה תוך 14 יום"], [ShieldCheck, "קנייה בטוחה", "תשלום אחרי אישור טלפוני של ההזמנה", "קנייה בטוחה"]] as const;
 // editorial banners: [title, text, link, photo]
 const STORIES = [
   ["ערב מיוחד", "שמלות שיפון, סאטן ופליסה — לחתונות, לאירועים ולערבים שזוכרים.", "/fashion/c/dresses", gallery("pleated-evening-dress")[2]],
@@ -26,12 +27,13 @@ export default function FashionHome() {
     <div className="space-y-16 md:space-y-24">
       <FashionHero />
 
-      {/* perks strip right under the hero: one row, scrolls sideways on phones */}
-      <ul className="-mx-4 -mt-8 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:-mt-12 md:grid md:grid-cols-3 md:px-0">
-        {PERKS.map(([I, t, desc]) => (
-          <li key={t} className="flex min-w-64 flex-1 items-center gap-3 rounded-2xl border bg-card px-4 py-3">
-            <I className="h-5 w-5 shrink-0 text-muted-foreground" />
-            <div><p className="text-sm font-semibold">{t}</p><p className="text-xs text-muted-foreground">{desc}</p></div>
+      {/* perks: phones — one slim bar, three equal cells (icon + short title); md+ — three cards */}
+      <ul className="-mt-8 grid grid-cols-3 divide-x divide-x-reverse rounded-2xl border bg-card py-2.5 md:-mt-12 md:gap-3 md:divide-x-0 md:border-0 md:bg-transparent md:py-0">
+        {PERKS.map(([I, t, desc, short]) => (
+          <li key={t} className="flex flex-col items-center gap-1 px-1 text-center md:flex-row md:gap-3 md:rounded-2xl md:border md:bg-card md:px-4 md:py-3 md:text-start">
+            <I className="h-4 w-4 shrink-0 text-muted-foreground md:h-5 md:w-5" />
+            <p className="text-[11px] leading-tight font-medium md:hidden">{short}</p>
+            <div className="max-md:hidden"><p className="text-sm font-semibold">{t}</p><p className="text-xs text-muted-foreground">{desc}</p></div>
           </li>
         ))}
       </ul>
