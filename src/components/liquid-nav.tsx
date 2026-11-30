@@ -78,6 +78,12 @@ const STYLES = `
 @media (max-width:767px){.nv-dock .nimbus-nav{padding:6px}.nv-dock .nimbus-item{height:47px;padding:0 11px;font-size:15px}.nv-dock .nv-ico svg{width:22px;height:22px}
   .nv-dock .nimbus-nav .nimbus-item[aria-current="page"] .nimbus-label{max-width:6em}} /* bottom dock: ×1.12×1.1; 6 items + the open label fit 375px */
 @media (max-width:374px){.nv-dock .nimbus-item{padding:0 8px}}
+/* 7+ items in the phone dock (fashion: 8): tighter items, and the open label may only use the room that is left —
+   it shrinks (ellipsis) or, on narrow phones, stays closed — so the pill never runs off the screen */
+@media (max-width:767px){.nv-dock .nimbus-nav[data-crowd] .nimbus-item{padding:0 9px;flex:none}
+  .nv-dock .nimbus-nav[data-crowd] .nimbus-item[aria-current="page"]{flex:0 1 auto;min-width:0}
+  .nv-dock .nimbus-nav[data-crowd] .nimbus-item[aria-current="page"] .nimbus-label{min-width:0}}
+@media (max-width:419px){.nv-dock .nimbus-nav[data-crowd] .nimbus-item[aria-current="page"] .nimbus-label{position:absolute!important;width:1px!important;height:1px;overflow:hidden;clip:rect(0 0 0 0)!important}}
 /* icon-only modes: the selected item opens up and shows its name next to the icon */
 @media (max-width:1279px){.nimbus-nav[data-many] .nimbus-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}} /* 6+ items: labels only from 1280px */
 .nimbus-nav .nimbus-item[aria-current="page"] .nimbus-label{position:static;width:auto;height:auto;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;clip:auto;animation:nvLabel .4s ease both}
@@ -139,7 +145,7 @@ type GLC = { gl: WebGLRenderingContext; u: Record<string, WebGLUniformLocation |
 const makeState = () => ({
   a: { x: 0, v: 0 } as Body, b: { x: 0, v: 0 } as Body, sy: { s: 1, v: 0 }, lead: 0 as 0 | 1, lagFrom: 0,
   sats: [] as Sat[], rips: [] as Rip[], t: { x: 0, cy: 0, q: 0, r: 19 }, q: 0, mouse: { x: 0, y: 0, s: 0, on: false },
-  moving: false, split: false, ready: false, none: true, w: 0, h: 0, visible: true, reduce: false, raf: 0, last: 0, time: 0,
+  moving: false, split: false, ready: false, none: true, w: 0, h: 0, visible: true, reduce: false, raf: 0, last: 0, drawn: 0, time: 0,
   dark: 0, acc: BRAND.light, glc: null as GLC | null,
 });
 
@@ -273,9 +279,9 @@ export function LiquidNav({ items, active, onPick, accent = BRAND, label, compac
     const tick = (now: number) => {
       const dt = Math.min((now - s.last) / 1000, 1 / 30);
       s.last = now;
-      step(dt, now);
-      draw();
       const busy = s.moving || s.rips.length || s.sats.length || s.mouse.s > 0.01;
+      if (busy || now - s.drawn > 33) { step(dt, now); draw(); s.drawn = now; } // idle ambient ripple at ~30 fps — it's slow, halves its cost
+      else s.time += dt;
       s.raf = s.visible && (!s.reduce || busy) ? requestAnimationFrame(tick) : 0; // ambient water only while visible
     };
     s.raf = requestAnimationFrame(tick);
@@ -371,7 +377,7 @@ export function LiquidNav({ items, active, onPick, accent = BRAND, label, compac
   const acc = (dark ? accent.dark : accent.light).map((v) => Math.round(v * 255)).join(" ");
 
   return (
-    <nav ref={navRef} aria-label={label} className={["nimbus-nav", className].filter(Boolean).join(" ")} data-compact={compact || undefined} data-many={items.length > 5 || undefined} data-none={active < 0}
+    <nav ref={navRef} aria-label={label} className={["nimbus-nav", className].filter(Boolean).join(" ")} data-compact={compact || undefined} data-many={items.length > 5 || undefined} data-crowd={items.length > 6 || undefined} data-none={active < 0}
       style={{ "--n-acc": acc } as React.CSSProperties}
       onKeyDown={onKeyDown} onPointerMove={onMove} onPointerLeave={() => { st.current.mouse.on = false; loop(); }}
       onPointerDown={(e) => { const p = local(e.clientX, e.clientY); ripple(p.x, p.y, 0.8); }}>

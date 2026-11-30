@@ -76,7 +76,7 @@ export function DitherRidges({ className }: { className?: string }) {
         tops.push(t); pools.push(pool);
       }
       colTop = new Float32Array(LAYERS * cols); colSlope = new Float32Array(LAYERS * cols); colPool = new Float32Array(LAYERS * cols);
-      fw = (cols >> 1) + 2; fh = (rows >> 1) + 2; fog = new Float32Array(fw * fh);
+      fw = (cols >> 2) + 2; fh = (rows >> 2) + 2; fog = new Float32Array(fw * fh); // mist at ¼ res: it is soft anyway, and it was half the frame cost
     };
 
     const draw = (now: number) => {
@@ -87,7 +87,7 @@ export function DitherRidges({ className }: { className?: string }) {
       ex += (tx - ex) * e1; ey += (ty - ey) * e1;
       clear += ((inside ? 1 : 0) - clear) * e2; pe += ((reduced ? 0 : pt) - pe) * e2;
       const fogT = reduced ? 0 : (now / 1000) * 0.045;
-      const sx = 9 / cols, sy = 4.4 / rows;
+      const sx = 18 / cols, sy = 8.8 / rows;
       for (let gy = 0; gy < fh; gy++) for (let gx = 0; gx < fw; gx++) {
         const nx = gx * sx + fogT, ny = gy * sy, warp = noise(nx * 0.45 - fogT * 0.6, ny * 0.8, 77) * 0.6;
         fog[gy * fw + gx] = smooth(0.3, 0.74, fbm(nx + warp, ny + warp * 0.4, 31, 3));
@@ -108,7 +108,7 @@ export function DitherRidges({ className }: { className?: string }) {
       }
       const lift = 1 - ease((age - 700) / 1800), r2 = (RADIUS / PIXEL) ** 2;
       for (let y = 0; y < rows; y++) {
-        const fade = smooth(0, fadeTo, y), frow = (y >> 1) * fw, by = (y & 7) * 8, dyc = (y - ey) * 1.5;
+        const fade = smooth(0, fadeTo, y), frow = (y >> 2) * fw, by = (y & 7) * 8, dyc = (y - ey) * 1.5;
         for (let x = 0; x < cols; x++) {
           let L = -1;
           for (let i = LAYERS - 1; i >= 0; i--) if (y >= colTop[i * cols + x]) { L = i; break; }
@@ -121,7 +121,7 @@ export function DitherRidges({ className }: { className?: string }) {
             tone += (hash(x + Math.round(colTop[L * cols + x] * 7), d | 0, L) - 0.5) * 0.07 * kk;
             tone *= rev[L]; mk = 0.95 - 0.5 * kk;
           } else tone = 0.05 * smooth(rows * 0.15, rows * 0.6, y);
-          let m = fog[frow + (x >> 1)] * MIST * mk;
+          let m = fog[frow + (x >> 2)] * MIST * mk;
           if (clear > 0.01) {
             const dx = x - ex, q = (dx * dx + dyc * dyc) / r2;
             if (q < 4) { const c = clear * Math.exp(-q); m *= 1 - c * 0.92; if (L >= 0) tone += c * 0.16 * rev[L]; }
@@ -134,11 +134,13 @@ export function DitherRidges({ className }: { className?: string }) {
       ctx.putImageData(img, 0, 0);
     };
 
-    // full rate while revealing / under the pointer; the idle drift every ~3rd frame (it moves slowly)
+    // CPU budget (this is a per-pixel JS renderer): full rate only during the 3 s reveal, ~30 fps under the pointer,
+    // ~8 fps for the slow idle mist drift. Uncapped it held the main thread at 35% idle / 100%+ on hover.
     const loop = (now: number) => {
       raf = 0;
       if (!visible) return;
-      if (now - start < 3200 || inside || Math.abs(pt - pe) > 0.001 || now - lastDraw > 48) { draw(now); lastDraw = now; }
+      const gap = now - start < 3200 ? 0 : inside || Math.abs(pt - pe) > 0.001 ? 33 : 120;
+      if (now - lastDraw >= gap) { draw(now); lastDraw = now; }
       if (!reduced || inside) raf = requestAnimationFrame(loop);
     };
     const wake = () => { if (!raf && visible) raf = requestAnimationFrame(loop); };
