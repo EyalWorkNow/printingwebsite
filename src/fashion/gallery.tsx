@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/track";
 
 // Product photos: one large photo with the others as thumbnails beside it (below it on phones).
 // Click the large photo → full-screen viewer: click/tap to zoom ×2.5 at that point (the photo follows the pointer), arrows /
@@ -16,7 +17,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
 
   return (
     <div className="flex flex-col gap-3 md:flex-row-reverse">
-      <button type="button" onClick={() => setOpen(true)} {...swipe} aria-label={`הגדלת התמונה — ${name}`}
+      <button type="button" onClick={() => { setOpen(true); track("image_zoom", { photo: i }); }} {...swipe} aria-label={`הגדלת התמונה — ${name}`}
         className="group relative aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-3xl border bg-muted/60 md:flex-1">
         <Image src={photos[i]} alt={name} fill priority sizes="(min-width: 768px) 45vw, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
         <span className="absolute end-3 bottom-3 flex items-center gap-1.5 rounded-full bg-background/80 px-3 py-1.5 text-xs font-medium backdrop-blur"><ZoomIn className="h-3.5 w-3.5" /> הגדלה</span>
@@ -25,7 +26,7 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
       {photos.length > 1 && (
         <div className="grid grid-cols-4 gap-2 md:flex md:w-[4.75rem] md:flex-col lg:w-24" role="tablist" aria-label="תמונות המוצר">
           {photos.map((src, k) => (
-            <button key={src} type="button" role="tab" aria-selected={i === k} aria-label={`תמונה ${k + 1}`} onClick={() => setI(k)}
+            <button key={src} type="button" role="tab" aria-selected={i === k} aria-label={`תמונה ${k + 1}`} onClick={() => { setI(k); track("photo_view", { photo: k }); }}
               className={cn("relative aspect-[4/5] overflow-hidden rounded-2xl border-2 bg-muted/60 transition", i === k ? "border-foreground" : "border-transparent opacity-65 hover:opacity-100")}>
               <Image src={src} alt="" fill sizes="96px" className="object-cover" />
             </button>

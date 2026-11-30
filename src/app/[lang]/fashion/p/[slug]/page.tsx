@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { liveProducts } from "@/lib/catalog";
 import { FASHION_CATALOG as cat, gallery } from "@/fashion/catalog";
 import { FashionCard, GRID } from "@/fashion/card";
+import { Recs } from "@/components/recs";
 import { BuyBox } from "@/fashion/buy-box";
 
 export const generateStaticParams = () => liveProducts(cat).map((p) => ({ slug: p.id }));
@@ -24,16 +25,12 @@ async function Body({ params }: { params: PageProps<"/[lang]/fashion/p/[slug]">[
   const p = liveProducts(cat).find((x) => x.id === slug);
   if (!p) notFound();
   const c = cat.categories.find((x) => x.id === p.category)!;
-  const more = liveProducts(cat).filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4); // 3 on tablets (md:grid-cols-3)
+  const more = liveProducts(cat).filter((x) => x.category === p.category && x.id !== p.id); // fallback order until the recommendations load
   return (
     <div className="space-y-12">
       <BuyBox productId={p.id} photos={gallery(p.id)} category={{ id: c.id, name: c.name }} />
-      {more.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">עוד ב{c.name}</h2>
-          <ul className={GRID}>{more.map((x, i) => <li key={x.id} className={i === 3 ? "md:max-lg:hidden" : undefined}><FashionCard p={x} /></li>)}</ul>
-        </section>
-      )}
+      <Recs store="fashion" product={p.id} n={4} title="אולי תאהבי גם" grid={GRID} itemClass={{ 3: "md:max-lg:hidden" }}
+        fallback={more.map((x) => x.id)} cards={Object.fromEntries(liveProducts(cat).filter((x) => x.id !== p.id).map((x) => [x.id, <FashionCard key={x.id} p={x} />]))} />
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { CatalogProvider } from "@/components/catalog-provider";
 import { StoreProvider } from "@/components/store-context";
 import { ShopNav, ShopActions } from "@/components/shop-nav";
 import { A11yMenu } from "@/components/a11y-menu";
+import { Tracker } from "@/components/tracker";
+import { NewsletterForm } from "@/components/newsletter-form";
 import { I18nProvider } from "@/i18n/client";
 import { getI18n } from "@/i18n/server";
 import { FASHION_BRAND, FASHION_CATALOG } from "@/fashion/catalog";
@@ -41,6 +43,7 @@ export default async function FashionLayout({ children }: LayoutProps<"/[lang]/f
           </header>
           <main id="main" className="mx-auto max-w-6xl px-4 py-6 md:py-8">{children}</main>
           <footer className="mx-auto mt-16 max-w-6xl border-t px-4 py-10 text-sm text-muted-foreground max-md:pb-[calc(7rem+var(--fab-offset,0rem))]">
+            <div className="mb-10 max-w-md"><NewsletterForm store="fashion" title="הצטרפי למועדון של Atelier" /></div>
             <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
               <div className="col-span-2 space-y-2 lg:col-span-1">
                 <p className="text-lg font-bold text-foreground">{FASHION_BRAND}<span className="text-pink-500">.</span></p>
@@ -61,7 +64,7 @@ export default async function FashionLayout({ children }: LayoutProps<"/[lang]/f
             </div>
           </footer>
           <A11yMenu />
-          <ImageGuard />
+          <ImageGuard /><Tracker store="fashion" />
           </div>
         </CatalogProvider>
       </StoreProvider>

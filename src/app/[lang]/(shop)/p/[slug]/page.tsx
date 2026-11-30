@@ -2,6 +2,7 @@ import { JsonLd, breadcrumbLd, pageMeta, productLd } from "@/lib/seo";
 import { localePath } from "@/i18n/config";
 import { Suspense } from "react";
 import Link from "next/link";
+import { Recs } from "@/components/recs";
 import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
 import { findProduct, fromPrice, liveProducts, money, num } from "@/lib/catalog";
@@ -32,7 +33,7 @@ async function Body({ params }: { params: PageProps<"/[lang]/p/[slug]">["params"
   const p = liveProducts(cat).find((x) => x.id === slug);
   if (!p) notFound();
   const c = cat.categories.find((x) => x.id === p.category)!;
-  const more = liveProducts(cat).filter((x) => x.category === p.category && x.id !== p.id).slice(0, 3);
+  const more = liveProducts(cat).filter((x) => x.category === p.category && x.id !== p.id); // fallback order until the recommendations load
   return (
     <div className="space-y-10">
       <JsonLd data={productLd(cat, p, lang, c)} />
@@ -49,12 +50,8 @@ async function Body({ params }: { params: PageProps<"/[lang]/p/[slug]">["params"
         <h2 className="text-xl font-semibold">{d.product.details}</h2>
         <ul className="grid gap-2 text-sm text-foreground/80 sm:grid-cols-2">{p.details.map((x) => <li key={x} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />{x}</li>)}</ul>
       </section>
-      {more.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">{f(d.product.moreIn, { category: c.name })}</h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{more.map((x) => <li key={x.id}><ProductCard p={x} from={fromPrice(cat, x)} /></li>)}</ul>
-        </section>
-      )}
+      <Recs store="print" product={p.id} n={3} title={lang === "he" ? "אולי יעניין אותך גם" : f(d.product.moreIn, { category: c.name })} /* ponytail: Hebrew title only — add a dict key when the other languages need it */ grid="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        fallback={more.map((x) => x.id)} cards={Object.fromEntries(liveProducts(cat).filter((x) => x.id !== p.id).map((x) => [x.id, <ProductCard key={x.id} p={x} from={fromPrice(cat, x)} />]))} />
     </div>
   );
 }

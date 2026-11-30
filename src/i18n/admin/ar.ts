@@ -4,7 +4,7 @@ const ar: AdminDict = {
   brand: "دفوس",
   admin: "الإدارة",
   title: "الإدارة",
-  nav: { orders: "الطلبات", catalog: "المنتجات والأسعار", markets: "الأسواق والأسعار حسب الدولة", customers: "العملاء", aria: "الإدارة", site: "إلى الموقع", uiLang: "لغة الواجهة" },
+  nav: { analytics: "التحليلات", newsletter: "النشرة البريدية", orders: "الطلبات", catalog: "المنتجات والأسعار", markets: "الأسواق والأسعار حسب الدولة", customers: "العملاء", aria: "الإدارة", site: "إلى الموقع", uiLang: "لغة الواجهة" },
   theme: { light: "الوضع الفاتح", dark: "الوضع الداكن" },
   loading: "جارٍ التحميل…",
   noDb: "قاعدة بيانات المتجر غير متصلة (DATABASE_URL). في Vercel: Storage ← Create ← Neon ← Connect بالمشروع، ثم Redeploy.",

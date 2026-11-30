@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useMe } from "@/lib/account-client";
+import { track } from "@/lib/track";
 import Link from "next/link";
 import { Trash2, Minus, Plus, Check, Truck, Store, Zap, FileText, Tag, X } from "lucide-react";
 import { couponOf, grossLines, findProduct, priceLine, totals, withVat, money, num, mockupFor, tintFor, liveShipping, addBusinessDays, HE_MARKET, type Catalog, type Line, type ShippingId } from "@/lib/catalog";
@@ -45,9 +46,9 @@ function CouponField({ code, setCode, items }: { code: string; setCode: (c: stri
   function apply(e: React.FormEvent) {
     e.preventDefault();
     const k = typed.trim().toUpperCase(), found = couponOf(cat, k);
-    if (!found) return setErr("קוד הקופון לא תקף");
+    if (!found) { track("coupon_invalid", { code: k.slice(0, 30) }); return setErr("קוד הקופון לא תקף"); }
     if (found.min && items < found.min) return setErr(`הקוד תקף בקנייה מעל ${money(cat)(found.min)}`);
-    setErr(""); setTyped(""); setCode(k);
+    setErr(""); setTyped(""); setCode(k); track("coupon_apply", { code: k });
   }
   if (c) return (
     <p className="flex items-center gap-2 rounded-lg border border-emerald-500/40 px-3 py-2 text-sm">
@@ -203,7 +204,7 @@ export function Checkout() {
   const eta = (s: ShippingId) => today && addBusinessDays(today, maxDays + cat.shipping[s].days, mk.weekend).toLocaleDateString(mk.intl, { weekday: "long", day: "numeric", month: "numeric" });
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setC({ ...typed, [k]: e.target.value });
 
-  function next(e: React.FormEvent) { e.preventDefault(); setErr(""); setStep(step + 1); }
+  function next(e: React.FormEvent) { e.preventDefault(); setErr(""); setStep(step + 1); track("checkout_step", { step: step + 1 }); }
 
   async function submit() {
     setErr(""); setBusy(true);
@@ -211,8 +212,9 @@ export function Checkout() {
       const r = await (await fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ lang, store, coupon: coupon[0] || undefined, items: items.map(({ productId, quantity, options, split, production, artwork, placement, files }) => ({ productId, quantity, options, split, production, artwork, placement, files })), shipping: method, customer: c }) })).json();
       if (r.error) throw new Error(r.error);
+      track("order_placed", { order: r.id, total: r.total, items: items.length, coupon: coupon[0] || undefined });
       setDone({ ...r, phone: c.phone, emailed: c.email || undefined }); cart.clear(); coupon[1]("");
-    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { setErr((e as Error).message); track("order_error", { msg: String((e as Error).message).slice(0, 120) }); } finally { setBusy(false); }
   }
 
   return (

@@ -68,7 +68,58 @@ create table if not exists likes (
   visitor text not null,
   created_at timestamptz not null default now(),
   primary key (product_id, visitor)
-);`;
+);
+create table if not exists events (
+  id bigserial primary key,
+  ts timestamptz not null default now(),
+  store text not null,
+  visitor text not null,
+  session text not null,
+  type text not null,
+  path text,
+  product_id text,
+  dur_ms int,
+  props jsonb not null default '{}'
+);
+create index if not exists events_store_ts_idx on events (store, ts desc);
+create index if not exists events_session_idx on events (session, ts);
+create index if not exists events_product_idx on events (store, product_id, ts desc) where product_id is not null;
+create index if not exists events_visitor_idx on events (visitor, ts desc);
+create table if not exists product_tags (
+  store text not null,
+  product_id text not null,
+  tags text[] not null,
+  primary key (store, product_id)
+);
+create table if not exists subscribers (
+  id bigserial primary key,
+  store text not null,
+  email text not null,
+  status text not null default 'active',
+  token text not null unique,
+  source text,
+  created_at timestamptz not null default now(),
+  unsubscribed_at timestamptz,
+  unique (store, email)
+);
+create table if not exists campaigns (
+  id bigserial primary key,
+  store text not null,
+  subject text not null,
+  body text not null,
+  created_at timestamptz not null default now(),
+  sent_at timestamptz,
+  recipients int not null default 0,
+  failed int not null default 0
+);
+create table if not exists newsletter_events (
+  campaign_id bigint not null,
+  token text not null,
+  kind text not null,
+  url text,
+  at timestamptz not null default now()
+);
+create index if not exists newsletter_events_idx on newsletter_events (campaign_id, kind);`;
 
 type Sql = ReturnType<typeof postgres>;
 const g = globalThis as unknown as { __dfusSql?: Sql; __dfusReady?: Promise<unknown>; __dfusSchema?: string };

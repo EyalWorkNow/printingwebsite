@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/track";
 
 // Heart (liked / not) on every card and on the product page. One shared store: the visitor's liked ids are fetched once
 // per page load (GET /api/like), so a grid of 41 cards makes one request and card ↔ product page stay in sync.
@@ -21,6 +22,7 @@ async function toggle(id: string) {
   const was = liked.has(id);
   const set = (on: boolean) => { liked = new Set(liked); if (on) liked.add(id); else liked.delete(id); emit(); };
   set(!was); // optimistic
+  track(was ? "unlike" : "like", undefined, { product: id });
   try {
     const j = await (await fetch("/api/like", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })).json();
     if (typeof j.liked === "boolean") set(j.liked); else set(was);

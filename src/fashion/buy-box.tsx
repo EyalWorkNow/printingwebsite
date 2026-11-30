@@ -7,6 +7,7 @@ import { findProduct, fromPrice, money } from "@/lib/catalog";
 import { useCatalog } from "@/components/catalog-provider";
 import { useStore } from "@/components/store-context";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/track";
 import { Gallery } from "./gallery";
 import { AnimatedCartButton } from "./cart-button";
 import { LikeButton } from "./like-button";
@@ -54,7 +55,7 @@ export function BuyBox({ productId, photos, category }: { productId: string; pho
   useEffect(() => { const st = document.documentElement.style; st.setProperty("--fab-offset", "5rem"); return () => { st.removeProperty("--fab-offset"); }; }, []);
 
   function add() {
-    if (sizes && !size) { sizesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); setState("need-size"); return false; }
+    if (sizes && !size) { track("add_blocked_no_size", undefined, { product: productId }); sizesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); setState("need-size"); return false; }
     cart.add({ productId, quantity: qty, options: size ? { size } : {} });
     setState("added");
     return true;
@@ -85,7 +86,7 @@ export function BuyBox({ productId, photos, category }: { productId: string; pho
                 <div ref={sizesRef} className="scroll-mt-28">
                   <div className="flex flex-wrap gap-2" dir="ltr">
                     {sizes.map((v) => (
-                      <button key={v.id} type="button" aria-pressed={size === v.id} onClick={() => { setSize(v.id); setState(""); }}
+                      <button key={v.id} type="button" aria-pressed={size === v.id} onClick={() => { setSize(v.id); setState(""); track("size_select", { size: v.id }, { product: productId }); }}
                         className={cn("min-w-11 rounded-lg border px-3 py-2 text-sm transition", size === v.id ? "border-[#b23d8a] bg-[#b23d8a] text-white dark:border-[#f0a6cf] dark:bg-[#f0a6cf] dark:text-black" : "hover:border-foreground/50")}>{v.title}</button>
                     ))}
                   </div>

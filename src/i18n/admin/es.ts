@@ -4,7 +4,7 @@ const es: AdminDict = {
   brand: "Dfus",
   admin: "Administración",
   title: "Administración",
-  nav: { orders: "Pedidos", catalog: "Productos y precios", markets: "Mercados y precios por país", customers: "Clientes", aria: "Administración", site: "Ver sitio", uiLang: "Idioma de la interfaz" },
+  nav: { analytics: "Analítica", newsletter: "Boletín", orders: "Pedidos", catalog: "Productos y precios", markets: "Mercados y precios por país", customers: "Clientes", aria: "Administración", site: "Ver sitio", uiLang: "Idioma de la interfaz" },
   theme: { light: "Modo claro", dark: "Modo oscuro" },
   loading: "Cargando…",
   noDb: "La base de datos de la tienda no está conectada (DATABASE_URL). En Vercel: Storage → Create → Neon → Connect al proyecto y, después, Redeploy.",

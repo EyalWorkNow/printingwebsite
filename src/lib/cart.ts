@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { LineInput } from "./catalog";
+import { track } from "./track";
 
 // Cart lives in this browser only (localStorage) — prices are never stored, they are recomputed from the catalog.
 export type CartItem = LineInput & { key: string; thumb?: string; fileName?: string };
@@ -28,9 +29,9 @@ export function createCart(KEY: string): { cart: CartApi; useCart: () => CartIte
   }
   return {
     cart: {
-      add: (item) => write([...get(), { ...item, key: crypto.randomUUID() }]),
+      add: (item) => { write([...get(), { ...item, key: crypto.randomUUID() }]); track("add_to_cart", { qty: item.quantity, options: item.options }, { product: item.productId }); },
       update: (key, patch) => write(get().map((i) => (i.key === key ? { ...i, ...patch } : i))),
-      remove: (key) => write(get().filter((i) => i.key !== key)),
+      remove: (key) => { const it = get().find((i) => i.key === key); write(get().filter((i) => i.key !== key)); if (it) track("remove_from_cart", { qty: it.quantity }, { product: it.productId }); },
       clear: () => write([]),
     },
     useCart: () => useSyncExternalStore(subscribe, get, () => EMPTY),

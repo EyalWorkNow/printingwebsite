@@ -6,6 +6,8 @@ import { CatalogProvider } from "@/components/catalog-provider";
 import { ShopNav, ShopActions } from "@/components/shop-nav";
 import { Chat } from "@/components/chat";
 import { A11yMenu } from "@/components/a11y-menu";
+import { Tracker } from "@/components/tracker";
+import { NewsletterForm } from "@/components/newsletter-form";
 import { LanguagePicker } from "@/components/language-picker";
 import { I18nProvider } from "@/i18n/client";
 import { getI18n } from "@/i18n/server";
@@ -31,6 +33,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/[lang]">) {
         </header>
         <main id="main" className="mx-auto max-w-6xl px-4 py-8">{children}</main>
         <footer className="mx-auto mt-16 max-w-6xl border-t px-4 py-10 text-sm text-muted-foreground">
+          <div className="mb-10 max-w-md"><NewsletterForm store="print" lang={lang} /></div>
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-2">
               <p className="text-lg font-bold text-foreground">{brand}<span className="text-muted-foreground">.</span></p>
@@ -56,6 +59,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/[lang]">) {
           <div className="mt-8 border-t pt-6"><LanguagePicker /></div>
         </footer>
         <Chat />
+        <Tracker store="print" />
         <A11yMenu />
       </CatalogProvider>
     </I18nProvider>

@@ -4,7 +4,7 @@ const he = {
   brand: "דפוס",
   admin: "ניהול",
   title: "ניהול",
-  nav: { orders: "הזמנות", catalog: "מוצרים ומחירים", markets: "שווקים ומחירים לפי מדינה", customers: "לקוחות", aria: "ניהול", site: "לאתר", uiLang: "שפת הממשק" },
+  nav: { analytics: "אנליטיקס", newsletter: "ניוזלייטר", orders: "הזמנות", catalog: "מוצרים ומחירים", markets: "שווקים ומחירים לפי מדינה", customers: "לקוחות", aria: "ניהול", site: "לאתר", uiLang: "שפת הממשק" },
   theme: { light: "מצב בהיר", dark: "מצב כהה" },
   loading: "טוען…",
   noDb: "מסד הנתונים של העסק לא מחובר (DATABASE_URL). ב-Vercel: Storage ← Create ← Neon ← Connect לפרויקט, ואז Redeploy.",
