@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 // back-to-front reveal, pointer parallax and the "lantern" that parts the mist; dropped the footer chrome (columns,
 // socials, altimeter, click gust). Fills its positioned parent; pointer is read from that parent.
 const TONES = ["#fbf7f4", "#f8e9ef", "#f1d6e4", "#e6c1da", "#d4b0e2", "#bba0dc", "#9d8bd0"];
-const LAYERS = 6, PIXEL = 2, MIST = 0.75, RADIUS = 140, SEED = 7;
+const LAYERS = 6, MIST = 0.75, RADIUS = 140, SEED = 7;
 
 const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
   3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21].map((v) => (v + 0.5) / 64);
@@ -57,6 +57,7 @@ export function DitherRidges({ className }: { className?: string }) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pal = new Uint32Array(TONES.map((t) => pack(hex(t)))), nT = pal.length;
     const start = performance.now();
+    let PIXEL = 2; // ponytail: 3 px dither cells on wide screens = 2.25× fewer pixels for this per-pixel JS loop; a WebGL port if it's still heavy
     let cols = 1, rows = 1, margin = 2, img: ImageData | null = null, buf = new Uint32Array(0);
     let tops: Float32Array[] = [], pools: Float32Array[] = [], colTop = new Float32Array(0), colSlope = new Float32Array(0), colPool = new Float32Array(0);
     let fog = new Float32Array(0), fw = 1, fh = 1, fadeTo = 1;
@@ -65,6 +66,7 @@ export function DitherRidges({ className }: { className?: string }) {
 
     const layout = () => {
       const r = host.getBoundingClientRect();
+      PIXEL = r.width >= 1024 ? 3 : 2;
       cols = Math.max(8, Math.ceil(r.width / PIXEL)); rows = Math.max(8, Math.ceil(r.height / PIXEL));
       canvas.width = cols; canvas.height = rows; canvas.style.width = cols * PIXEL + "px"; canvas.style.height = rows * PIXEL + "px";
       img = ctx.createImageData(cols, rows); buf = new Uint32Array(img.data.buffer);
