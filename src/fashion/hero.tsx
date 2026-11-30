@@ -1,39 +1,47 @@
 import Link from "next/link";
 import Image from "next/image";
 
-// Editorial hero for the fashion home: a warm stone panel, heavy 3-line headline + two buttons on one side, the cut-out
-// model (public/fashion/hero-model.webp, transparent) standing on the panel's bottom edge on the other. The panel stays
-// light in dark mode too — it's a photo backdrop, and the cut-out's hair edge is matted for a light ground.
-// Then a running strip of fabric words.
-const WORDS = ["סאטן", "פשתן", "משי", "שיפון", "סריג", "ג׳ינס", "פנינים", "זהב", "קשמיר", "עור"];
+// Fashion home hero, near edge-to-edge: a pastel "flowing paths" artwork (the 21st.dev Background Paths idea — two
+// mirrored fans of curves drawing themselves — recoloured pastel, CSS-only) on a soft mesh gradient, the cut-out model
+// (public/fashion/hero-model.webp) standing on the bottom edge, and a big light wordmark + text in the top corner.
+// Stays light in dark mode: it's a photo backdrop and the cut-out's hair edge is matted for a light ground.
+const COLORS = ["#f4a6c6", "#c4b5fd", "#a7e3c9", "#fbc9a4", "#e9a8e0"];
+
+function Paths({ side }: { side: 1 | -1 }) {
+  return (
+    <svg viewBox="0 0 696 316" fill="none" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      {Array.from({ length: 28 }, (_, i) => {
+        const x = i * 5 * side, y = i * 6;
+        return (
+          <path key={i} className="fx-path" pathLength={1} stroke={COLORS[i % COLORS.length]} strokeWidth={0.6 + i * 0.05}
+            style={{ animationDuration: `${18 + (i % 7) * 3}s`, animationDelay: `${-i * 1.3}s`, opacity: 0.35 + (i % 5) * 0.1 }}
+            d={`M${-380 - x} ${-189 - y}C${-380 - x} ${-189 - y} ${-312 - x} ${216 - y} ${152 - x} ${343 - y}C${616 - x} ${470 - y} ${684 - x} ${875 - y} ${684 - x} ${875 - y}`} />
+        );
+      })}
+    </svg>
+  );
+}
 
 export function FashionHero() {
   return (
-    <section>
-      <div className="relative grid overflow-hidden rounded-3xl bg-[#ebe8e3] text-[#161514] md:min-h-[36rem] md:grid-cols-2">
-        <div className="relative z-10 flex flex-col justify-center px-6 pt-10 pb-4 sm:px-10 md:py-16 md:ps-14 lg:ps-16">
-          <h1 className="text-5xl leading-[0.95] font-black tracking-tight sm:text-6xl lg:text-7xl">
-            סטייל<br />מודרני<br />לכל יום
-          </h1>
-          <p className="mt-6 max-w-sm text-lg leading-relaxed text-[#3d3a37]">בגדים מוקפדים לארון בטוח, נקי ועכשווי.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/fashion/products" className="rounded-md bg-[#2b2826] px-7 py-3 text-sm font-semibold tracking-wide text-white transition hover:bg-black">לקנייה</Link>
-            <Link href="/fashion/c/dresses" className="rounded-md border border-[#2b2826] px-7 py-3 text-sm font-semibold tracking-wide transition hover:bg-[#2b2826] hover:text-white">לקולקציה החדשה</Link>
-          </div>
-        </div>
-        <div className="relative h-[22rem] sm:h-[28rem] md:h-auto">
-          <Image src="/fashion/hero-model.webp" alt="דוגמנית בחולצת סאטן בורדו" fill priority sizes="(min-width: 768px) 50vw, 100vw"
-            className="object-contain object-bottom md:object-[left_bottom]" />
+    // breaks out of the page container to the viewport, leaving a 0.75rem gutter
+    <section className="relative mx-[calc(50%-50vw+0.75rem)] -mt-2 h-[38rem] overflow-hidden rounded-[2rem] text-[#1f1c1b] sm:h-[42rem] md:h-[44rem]"
+      style={{ background: "radial-gradient(60% 70% at 85% 15%, #fde4ee 0%, transparent 70%), radial-gradient(55% 60% at 10% 90%, #e7e0ff 0%, transparent 70%), radial-gradient(50% 50% at 50% 50%, #e5f6ee 0%, transparent 75%), #fbf7f4" }}>
+      <Paths side={1} />
+      <Paths side={-1} />
+
+      <div className="relative z-10 flex flex-col items-start px-6 pt-10 sm:px-10 md:absolute md:top-12 md:start-12 md:max-w-md md:px-0 md:pt-0 lg:start-20 lg:top-16">
+        <p dir="ltr" className="text-6xl leading-none font-extralight tracking-[0.06em] sm:text-7xl lg:text-8xl">Atelier</p>
+        <h1 className="mt-4 text-lg font-semibold sm:text-xl">אופנת נשים מודרנית, בגוונים רכים.</h1>
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#4a4542] sm:text-base">שמלות, ז׳קטים, תיקים ותכשיטים בבדים טבעיים ובגזרות נקיות — בגדים שמרגישים טוב כמו שהם נראים.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/fashion/products" className="rounded-full bg-[#1f1c1b] px-7 py-3 text-sm font-semibold text-white transition hover:bg-black">לקנייה</Link>
+          <Link href="/fashion/c/dresses" className="rounded-full border border-[#1f1c1b]/70 bg-white/40 px-7 py-3 text-sm font-semibold backdrop-blur transition hover:bg-white/70">לקולקציה החדשה</Link>
         </div>
       </div>
 
-      {/* fabric words strip (same seamless loop as the print hero: list twice, -50%) */}
-      <div dir="ltr" aria-hidden="true" className="mt-10 w-full overflow-hidden border-y py-4 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] md:mt-14">
-        <ul className="flex w-max animate-[hero-marquee_40s_linear_infinite] motion-reduce:animate-none">
-          {[...WORDS, ...WORDS].map((w, i) => (
-            <li key={i} className="flex items-center gap-8 pe-8 text-xl font-semibold tracking-wide text-foreground/60 md:text-2xl">{w}<span className="text-sm text-[#e0457b]">✦</span></li>
-          ))}
-        </ul>
+      <div className="absolute inset-x-0 bottom-0 h-[58%] md:inset-y-0 md:end-[6%] md:start-auto md:h-auto md:w-[58%] lg:end-[10%]">
+        <Image src="/fashion/hero-model.webp" alt="דוגמנית בחולצת סאטן בורדו" fill priority sizes="(min-width: 768px) 58vw, 100vw" className="object-contain object-bottom" />
       </div>
     </section>
   );
