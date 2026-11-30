@@ -76,7 +76,7 @@ export function BuyBox({ productId, photos, category }: { productId: string; pho
           <p className="mt-2 text-muted-foreground">{p.desc}</p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-3xl font-bold text-[#b23d8a] md:text-4xl dark:text-[#f0a6cf]">{price} <span className="text-sm font-normal text-muted-foreground">כולל מע״מ</span></p>
-            <LikeButton productId={p.id} />
+            <LikeButton productId={p.id} count className="border bg-transparent px-3 py-2 shadow-none" />
           </div>
 
           <div className="mt-6">

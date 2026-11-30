@@ -1,36 +1,50 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Heart } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-// Like button with a real per-product count (api/like). The two numbers slide: "one" = count without my like, "two" = with it.
-export function LikeButton({ productId }: { productId: string }) {
-  const [s, setS] = useState<{ count: number; liked: boolean }>();
+// Heart (liked / not) on every card and on the product page. One shared store: the visitor's liked ids are fetched once
+// per page load (GET /api/like), so a grid of 41 cards makes one request and card ↔ product page stay in sync.
+let liked = new Set<string>();
+let loaded: Promise<void> | undefined;
+const subs = new Set<() => void>();
+const emit = () => subs.forEach((f) => f());
+function subscribe(f: () => void) {
+  subs.add(f);
+  loaded ??= fetch("/api/like").then((r) => r.json()).then((j) => { if (Array.isArray(j.ids)) { liked = new Set(j.ids); emit(); } }).catch(() => {});
+  return () => { subs.delete(f); };
+}
+const useLiked = (id: string) => useSyncExternalStore(subscribe, () => liked.has(id), () => false);
+
+async function toggle(id: string) {
+  const was = liked.has(id);
+  const set = (on: boolean) => { liked = new Set(liked); if (on) liked.add(id); else liked.delete(id); emit(); };
+  set(!was); // optimistic
+  try {
+    const j = await (await fetch("/api/like", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })).json();
+    if (typeof j.liked === "boolean") set(j.liked); else set(was);
+    return j as { count?: number };
+  } catch { set(was); return {}; }
+}
+
+/** Round heart button. `count` shows the product's like count beside it (product page). */
+export function LikeButton({ productId, count: withCount, className }: { productId: string; count?: boolean; className?: string }) {
+  const on = useLiked(productId);
+  const [count, setCount] = useState<number>();
   useEffect(() => {
+    if (!withCount) return;
     let live = true;
-    fetch(`/api/like?id=${encodeURIComponent(productId)}`).then((r) => r.json()).then((j) => { if (live && typeof j.count === "number") setS(j); }).catch(() => {});
+    fetch(`/api/like?id=${encodeURIComponent(productId)}`).then((r) => r.json()).then((j) => { if (live && typeof j.count === "number") setCount(j.count); }).catch(() => {});
     return () => { live = false; };
-  }, [productId]);
+  }, [productId, withCount]);
 
-  async function toggle() {
-    if (!s) return;
-    const next = { liked: !s.liked, count: s.count + (s.liked ? -1 : 1) };
-    setS(next); // optimistic
-    try {
-      const j = await (await fetch("/api/like", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: productId }) })).json();
-      if (typeof j.count === "number") setS(j); else setS(s);
-    } catch { setS(s); }
-  }
-
-  const base = s ? s.count - (s.liked ? 1 : 0) : 0;
   return (
-    <div className="lk" dir="ltr">
-      <input id={`lk-${productId}`} type="checkbox" checked={!!s?.liked} onChange={toggle} disabled={!s} aria-label={s?.liked ? "הסרת לייק" : "לייק למוצר"} />
-      <label htmlFor={`lk-${productId}`}>
-        <svg className="lk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m11.645 20.91-.007-.003-.022-.012a15.247 15.247 0 0 1-.383-.218 25.18 25.18 0 0 1-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0 1 12 5.052 5.5 5.5 0 0 1 16.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 0 1-4.244 3.17 15.247 15.247 0 0 1-.383.219l-.022.012-.007.004-.003.001a.752.752 0 0 1-.704 0l-.003-.001Z" /></svg>
-        <span className="lk-text">אהבתי</span>
-      </label>
-      <span className="lk-count one" aria-hidden="true">{base}</span>
-      <span className="lk-count two" aria-hidden="true">{base + 1}</span>
-    </div>
+    <button type="button" aria-pressed={on} aria-label={on ? "הסרה מהאהובים" : "הוספה לאהובים"}
+      onClick={async (e) => { e.preventDefault(); e.stopPropagation(); const j = await toggle(productId); if (typeof j.count === "number") setCount(j.count); }}
+      className={cn("inline-flex items-center gap-1.5 rounded-full bg-background/85 p-2 shadow-sm backdrop-blur transition hover:scale-110 active:scale-95", className)}>
+      <Heart className={cn("h-4.5 w-4.5 transition", on ? "scale-110 fill-[#e0457b] stroke-[#e0457b]" : "stroke-foreground/70")} />
+      {withCount && count !== undefined && <span className="pe-1 text-sm tabular-nums text-muted-foreground">{count}</span>}
+    </button>
   );
 }

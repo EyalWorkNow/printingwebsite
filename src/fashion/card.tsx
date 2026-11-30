@@ -3,6 +3,7 @@ import Image from "next/image";
 import { fromPrice, money, type Product } from "@/lib/catalog";
 import { GlowCard } from "@/components/glow-card";
 import { FASHION_CATALOG, gallery } from "./catalog";
+import { LikeButton } from "./like-button";
 
 export const NEW_IN = ["linen-wrap-dress", "oversized-blazer", "silk-blouse", "wide-leg-trousers", "leather-tote", "gold-hoops", "pleated-evening-dress", "trench-coat"];
 /** photo corner ≈ the card's own corner (+5%, minus a little for the padding) so photo and card read as one shape */
@@ -14,6 +15,7 @@ export function FashionCard({ p, priority }: { p: Product; priority?: boolean })
   const [shot, model] = gallery(p.id);
   const sizes = p.options.find((o) => o.id === "size")?.values;
   return (
+    <div className="relative h-full">
     <Link href={`/fashion/p/${p.id}`} className="group block h-full">
       <GlowCard inner="flex flex-col gap-2.5 p-2 md:gap-3 md:p-3">
         <div className={`relative aspect-[4/5] w-full overflow-hidden bg-muted/60 ${PHOTO_R}`}>
@@ -31,6 +33,9 @@ export function FashionCard({ p, priority }: { p: Product; priority?: boolean })
         </div>
       </GlowCard>
     </Link>
+    {/* outside the link (no button inside <a>); sits on the photo's top corner */}
+    <LikeButton productId={p.id} className="absolute top-3.5 end-3.5 md:top-5 md:end-5" />
+    </div>
   );
 }
 

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Truck, RotateCcw, ShieldCheck } from "lucide-react";
-import { fromPrice, liveProducts, money } from "@/lib/catalog";
+import { liveProducts } from "@/lib/catalog";
 import { GlowCard } from "@/components/glow-card";
-import { HeroMarquee } from "@/components/hero-marquee";
+import { FashionHero } from "@/fashion/hero";
 import { FASHION_CATALOG as cat, gallery } from "@/fashion/catalog";
 import { FashionCard, NEW_IN, GRID } from "@/fashion/card";
 
@@ -20,16 +20,14 @@ const More = ({ href, children }: { href: string; children: React.ReactNode }) =
 );
 
 export default function FashionHome() {
-  const products = liveProducts(cat), m = money(cat);
+  const products = liveProducts(cat);
   const fresh = NEW_IN.flatMap((id) => products.filter((p) => p.id === id));
   return (
     <div className="space-y-16 md:space-y-24">
-      <HeroMarquee title1="הקולקציה החדשה" title2="נעים ללבוש, קל לאהוב" text="שמלות, חולצות, ז׳קטים, תיקים ותכשיטים — בדים טבעיים, גזרות נקיות וצבעים רכים לכל יום ולכל אירוע."
-        cta="לכל הקולקציה" ctaHref="/fashion/products" fromLabel="" perUnit="" details="לפרטים" dir="rtl"
-        items={products.flatMap((p) => { const g = gallery(p.id); return g[1] ? [{ id: p.id, name: p.name, image: g[1], price: m(fromPrice(cat, p)), href: `/fashion/p/${p.id}` }] : []; })} />
+      <FashionHero />
 
       {/* perks strip right under the hero: one row, scrolls sideways on phones */}
-      <ul className="-mx-4 -mt-6 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:-mt-10 md:grid md:grid-cols-3 md:px-0">
+      <ul className="-mx-4 -mt-8 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:-mt-12 md:grid md:grid-cols-3 md:px-0">
         {PERKS.map(([I, t, desc]) => (
           <li key={t} className="flex min-w-64 flex-1 items-center gap-3 rounded-2xl border bg-card px-4 py-3">
             <I className="h-5 w-5 shrink-0 text-muted-foreground" />
