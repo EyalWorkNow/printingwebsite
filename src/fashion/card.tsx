@@ -5,8 +5,8 @@ import { GlowCard } from "@/components/glow-card";
 import { FASHION_CATALOG, gallery } from "./catalog";
 
 export const NEW_IN = ["linen-wrap-dress", "oversized-blazer", "silk-blouse", "wide-leg-trousers", "leather-tote", "gold-hoops", "pleated-evening-dress", "trench-coat"];
-/** photo corner = card corner minus the card padding (p-2 / md:p-3), so the curves run parallel */
-export const PHOTO_R = "rounded-[calc(var(--radius-2xl)-0.5rem)] md:rounded-[calc(var(--radius-3xl)-0.75rem)]";
+/** photo corner ≈ the card's own corner (+5%, minus a little for the padding) so photo and card read as one shape */
+export const PHOTO_R = "rounded-[calc(var(--radius-2xl)*1.05-0.25rem)] md:rounded-[calc(var(--radius-3xl)*1.05-0.25rem)]";
 const SIZES = "(min-width: 1024px) 24vw, (min-width: 768px) 31vw, 46vw";
 
 // Product card: packshot, and on hover the first model shot. Compact on phones (2 per row): name + price only.

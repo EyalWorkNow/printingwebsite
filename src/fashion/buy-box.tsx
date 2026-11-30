@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Minus, Plus, Truck, RotateCcw } from "lucide-react";
+import { ChevronDown, Minus, Plus, Truck, RotateCcw } from "lucide-react";
 import { findProduct, fromPrice, money } from "@/lib/catalog";
 import { useCatalog } from "@/components/catalog-provider";
 import { useStore } from "@/components/store-context";
@@ -21,6 +21,17 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <p className="pt-0.5 text-xs font-medium tracking-wide text-muted-foreground">{label}</p>
       <div className="min-w-0">{children}</div>
     </div>
+  );
+}
+// collapsible row (closed by default) — native <details>, no JS
+function Fold({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <details className="group border-t">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        {label}<ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="pb-5">{children}</div>
+    </details>
   );
 }
 const Bullets = ({ items }: { items: string[] }) => (
@@ -89,14 +100,14 @@ export function BuyBox({ productId, photos, category }: { productId: string; pho
                 <button type="button" aria-label="הוספת כמות" onClick={() => setQty(Math.min(p.qty.max, qty + 1))} className="p-2.5 text-muted-foreground hover:text-foreground"><Plus className="h-4 w-4" /></button>
               </div>
             </Row>
-            <Row label="חומרים ופרטים"><Bullets items={p.details} /></Row>
+            <Fold label="חומרים ופרטים"><Bullets items={p.details} /></Fold>
             {sizes && (
-              <Row label="מדריך מידות">
+              <Fold label="מדריך מידות">
                 <table className="w-full text-sm">
                   <thead><tr className="border-b text-start text-muted-foreground"><th className="pb-2 text-start font-medium">מידה</th><th className="pb-2 text-start font-medium">{sizes[0].id === "34" ? "בינלאומי" : "ישראל / EU"}</th><th className="pb-2 text-start font-medium">US</th></tr></thead>
                   <tbody dir="ltr" className="[&_td]:text-end">{sizes.map((v) => <tr key={v.id} className="border-b last:border-0"><td className="py-2">{v.title}</td><td>{GUIDE[v.id]?.[0]}</td><td>{GUIDE[v.id]?.[1]}</td></tr>)}</tbody>
                 </table>
-              </Row>
+              </Fold>
             )}
             <Row label="משלוח והחזרות">
               <ul className="space-y-1.5 text-sm">
