@@ -179,3 +179,56 @@ html:not(.dark) .glow {
   html:has(.nv-dock) { --dock-h: calc(3.75rem + 4svh); }
   html:has(.nv-dock) body { padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom)); }
 }
+
+/* ── fashion store (/fashion, wrapper .fashion-store) ──────────────────────────────────────────────────────────────
+   GlowCard there = ONE outline: the outer shell loses its border/padding, the glow runs along the inner card's edge,
+   and the glow colours are soft pastels (rose · lavender · mint · peach) instead of the print shop's brand shades. */
+.fashion-store .glow-shell { border-width: 0; padding: 0; }
+.fashion-store .glow-inner { border-radius: inherit; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -18px rgb(0 0 0 / 0.22); }
+.dark .fashion-store .glow-inner { box-shadow: 0 0 27px 0 #2d2d2d; }
+html:not(.dark) .fashion-store .glow { /* beats the print shop's html:not(.dark) .glow above */
+  --glowingeffect-border-width: 2px !important;
+  --gradient: radial-gradient(circle, #e27aa8 10%, #e27aa800 20%), radial-gradient(circle at 40% 40%, #f0a06a 5%, #f0a06a00 15%),
+    radial-gradient(circle at 60% 60%, #5ec79c 10%, #5ec79c00 20%), radial-gradient(circle at 40% 60%, #9d86ea 10%, #9d86ea00 20%),
+    repeating-conic-gradient(from 236.84deg at 50% 50%, #e27aa8 0%, #f0a06a calc(25% / var(--repeating-conic-gradient-times)),
+      #5ec79c calc(50% / var(--repeating-conic-gradient-times)), #9d86ea calc(75% / var(--repeating-conic-gradient-times)), #e27aa8 calc(100% / var(--repeating-conic-gradient-times))) !important;
+}
+.dark .fashion-store .glow {
+  --gradient: radial-gradient(circle, #f9a8d4 10%, #f9a8d400 20%), radial-gradient(circle at 40% 40%, #fdba74 5%, #fdba7400 15%),
+    radial-gradient(circle at 60% 60%, #86efac 10%, #86efac00 20%), radial-gradient(circle at 40% 60%, #c4b5fd 10%, #c4b5fd00 20%),
+    repeating-conic-gradient(from 236.84deg at 50% 50%, #f9a8d4 0%, #fdba74 calc(25% / var(--repeating-conic-gradient-times)),
+      #86efac calc(50% / var(--repeating-conic-gradient-times)), #c4b5fd calc(75% / var(--repeating-conic-gradient-times)), #f9a8d4 calc(100% / var(--repeating-conic-gradient-times))) !important;
+}
+/* photos can't be dragged out, long-pressed (iOS "save image") or selected */
+.fashion-store img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
+/* fashion: animated "add to bag" button (src/fashion/cart-button.tsx) */
+@keyframes acbCheckDraw { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+@keyframes acbSpeedLine { 0% { transform: translateX(-16px) scaleX(0.4); opacity: 0; } 50% { opacity: 0.9; } 100% { transform: translateX(48px) scaleX(1.3); opacity: 0; } }
+@keyframes acbSparkA { to { transform: translate(-18px, -16px) scale(0); opacity: 0; } }
+@keyframes acbSparkB { to { transform: translate(0, -22px) scale(0); opacity: 0; } }
+@keyframes acbSparkC { to { transform: translate(18px, -15px) scale(0); opacity: 0; } }
+@keyframes acbProgressDrain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.acb-check-path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: acbCheckDraw 0.32s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+.acb-line-1 { animation: acbSpeedLine 0.3s ease-out infinite; }
+.acb-line-2 { animation: acbSpeedLine 0.25s ease-out 0.08s infinite; }
+.acb-line-3 { animation: acbSpeedLine 0.28s ease-out 0.14s infinite; }
+.acb-spark-a { animation: acbSparkA 0.34s ease-out forwards; }
+.acb-spark-b { animation: acbSparkB 0.34s ease-out forwards; }
+.acb-spark-c { animation: acbSparkC 0.34s ease-out forwards; }
+.acb-progress { transform-origin: left; animation: acbProgressDrain 1.35s linear forwards; }
+
+/* fashion: like button (src/fashion/like-button.tsx) — the count slides up to the new number when liked */
+.lk { position: relative; display: flex; height: 48px; width: 136px; flex-shrink: 0; overflow: hidden; border-radius: 16px; background: #1d1d1d;
+  box-shadow: inset -2px -2px 5px rgb(255 255 255 / 0.2), inset 2px 2px 5px rgb(0 0 0 / 0.1), 4px 4px 10px rgb(0 0 0 / 0.25), -2px -2px 8px rgb(255 255 255 / 0.1); }
+.lk input { position: absolute; opacity: 0; pointer-events: none; }
+.lk label { display: flex; width: 70%; height: 100%; cursor: pointer; align-items: center; justify-content: space-evenly; }
+.lk:has(input:focus-visible) { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+.lk-icon { height: 28px; width: 28px; fill: #505050; transition: fill 0.2s ease-out; }
+.lk-text { color: #fcfcfc; font-size: 15px; }
+.lk-count { position: absolute; right: 0; display: flex; height: 100%; width: 30%; align-items: center; justify-content: center; border-left: 2px solid #4e4e4e;
+  color: #717070; font-size: 16px; font-variant-numeric: tabular-nums; transition: all 0.5s ease-out; }
+.lk-count.two { transform: translateY(40px); }
+.lk input:checked ~ label .lk-icon { fill: #fc4e4e; animation: lkEnlarge 0.2s ease-out 1; }
+.lk input:checked ~ .lk-count.two { transform: translateY(0); color: #fcfcfc; }
+.lk input:checked ~ .lk-count.one { transform: translateY(-40px); }
+@keyframes lkEnlarge { from { transform: scale(0.5); } to { transform: scale(1.2); } }

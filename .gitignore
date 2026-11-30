@@ -43,3 +43,4 @@ data/
 .env*.local
 !.env.example
 scripts/.gen-spend.json
+scripts/.gen-fashion-spend.json

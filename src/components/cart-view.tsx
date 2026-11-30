@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useMe } from "@/lib/account-client";
 import Link from "next/link";
-import { Trash2, Minus, Plus, Check, Truck, Store, Zap, FileText } from "lucide-react";
-import { findProduct, priceLine, totals, withVat, money, num, mockupFor, tintFor, liveShipping, addBusinessDays, HE_MARKET, type Catalog, type Line, type ShippingId } from "@/lib/catalog";
+import { Trash2, Minus, Plus, Check, Truck, Store, Zap, FileText, Tag, X } from "lucide-react";
+import { couponOf, grossLines, findProduct, priceLine, totals, withVat, money, num, mockupFor, tintFor, liveShipping, addBusinessDays, HE_MARKET, type Catalog, type Line, type ShippingId } from "@/lib/catalog";
 import { useI18n } from "@/i18n/client";
 import { useCatalog } from "./catalog-provider";
 import { PaymentStep } from "./payment-step";
-import { cart, useCart, useToday, type CartItem } from "@/lib/cart";
+import { useToday, type CartItem } from "@/lib/cart";
+import { useStore, useStoreHref } from "./store-context";
 import { Mockup } from "./mockup";
 import { GlowCard } from "./glow-card";
 
@@ -25,32 +26,76 @@ function Thumb({ i, l }: { i: CartItem; l?: Line }) {
   return <div className="h-20 w-20 shrink-0 rounded-xl border bg-muted/50"><Mockup kind={mockupFor(p, sel)} tint={tintFor(p, sel)} src={i.thumb} uid={`-t-${i.key}`} placeholder="" /></div>;
 }
 
-function Summary({ lines, method, children }: { lines: Line[]; method: ShippingId; children?: React.ReactNode }) {
+/** Coupon code of the current store, kept for this browser tab (cart → checkout). Only stores with coupons (fashion). */
+const couponMem = new Map<string, string>(), couponSubs = new Set<() => void>();
+const couponGet = (key: string) => { if (!couponMem.has(key)) { try { couponMem.set(key, sessionStorage.getItem(key) ?? ""); } catch { couponMem.set(key, ""); } } return couponMem.get(key)!; };
+const couponSub = (fn: () => void) => { couponSubs.add(fn); return () => { couponSubs.delete(fn); }; };
+function useCoupon(): [string, (c: string) => void] {
+  const key = `${useStore().id}-coupon`;
+  const code = useSyncExternalStore(couponSub, () => couponGet(key), () => "");
+  return [code, (c) => { couponMem.set(key, c); try { if (c) sessionStorage.setItem(key, c); else sessionStorage.removeItem(key); } catch { /* memory only */ } couponSubs.forEach((f) => f()); }];
+}
+
+function CouponField({ code, setCode, items }: { code: string; setCode: (c: string) => void; items: number }) {
+  const cat = useCatalog();
+  const [typed, setTyped] = useState("");
+  const [err, setErr] = useState("");
+  const c = couponOf(cat, code);
+  if (!cat.coupons) return null;
+  function apply(e: React.FormEvent) {
+    e.preventDefault();
+    const k = typed.trim().toUpperCase(), found = couponOf(cat, k);
+    if (!found) return setErr("קוד הקופון לא תקף");
+    if (found.min && items < found.min) return setErr(`הקוד תקף בקנייה מעל ${money(cat)(found.min)}`);
+    setErr(""); setTyped(""); setCode(k);
+  }
+  if (c) return (
+    <p className="flex items-center gap-2 rounded-lg border border-emerald-500/40 px-3 py-2 text-sm">
+      <Tag className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /><b dir="ltr">{code}</b><span className="truncate text-muted-foreground">{c.label}</span>
+      <button type="button" onClick={() => setCode("")} aria-label="הסרת הקופון" className="ms-auto p-1 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
+    </p>
+  );
+  return (
+    <form onSubmit={apply} className="space-y-1.5">
+      <div className="flex gap-2">
+        <input value={typed} onChange={(e) => { setTyped(e.target.value); setErr(""); }} placeholder="קוד קופון" aria-label="קוד קופון" dir="ltr" autoCapitalize="characters" className={`${input} min-w-0 flex-1 uppercase placeholder:normal-case`} />
+        <button disabled={!typed.trim()} className="shrink-0 rounded-lg border px-4 text-sm font-medium hover:border-foreground/50 disabled:opacity-40">החלה</button>
+      </div>
+      {err && <p className="text-xs text-red-600 dark:text-red-400" role="alert">{err}</p>}
+    </form>
+  );
+}
+
+function Summary({ lines, method, coupon, children }: { lines: Line[]; method: ShippingId; coupon?: [string, (c: string) => void]; children?: React.ReactNode }) {
   const cat = useCatalog();
   const { d, f } = useI18n();
   const m = money(cat), vat = (cat.market ?? HE_MARKET).vat;
-  const t = totals(cat, lines, method);
+  const t = totals(cat, lines, method, coupon?.[0]);
+  const g = grossLines(t, vat);
   return (
     <GlowCard inner="space-y-4">
       <h2 className="text-lg font-semibold">{d.cart.summary}</h2>
       <dl className="grid grid-cols-2 gap-y-1.5 text-sm">
-        <dt className="text-muted-foreground">{f(d.cart.items, { n: lines.length })}</dt><dd className="text-end">{m(Math.round((t.total - withVat(t.shipping, cat)) * 100) / 100)}</dd>
-        <dt className="text-muted-foreground">{t.shippingLabel}</dt><dd className="text-end">{t.shipping ? m(withVat(t.shipping, cat)) : d.cart.free}</dd>
+        <dt className="text-muted-foreground">{f(d.cart.items, { n: lines.length })}</dt><dd className="text-end">{m(g.items)}</dd>
+        {!!t.discount && <><dt className="text-emerald-700 dark:text-emerald-400">קופון {t.coupon}</dt><dd className="text-end text-emerald-700 dark:text-emerald-400">−{m(t.discount)}</dd></>}
+        <dt className="text-muted-foreground">{t.shippingLabel}</dt><dd className="text-end">{t.shipping ? m(g.shipping) : d.cart.free}</dd>
         <dt className="border-t pt-2 text-base font-semibold">{d.cart.total}</dt><dd className="border-t pt-2 text-end text-2xl font-semibold">{m(t.total)}</dd>
         <dt className="col-span-2 text-xs text-muted-foreground">{vat ? f(d.vat.totalLabel, { rate: Math.round(vat * 100), amount: m(t.vat) }) : d.vat.noneNote}</dt>
       </dl>
       {t.shippingMethod === "home" && t.shipping > 0 && cat.shipping.home.freeFrom > 0 && <p className="text-xs text-muted-foreground">{f(d.cart.toFree, { amount: m(cat.shipping.home.freeFrom - t.subtotal), beforeVat: d.vat.beforeVat })}</p>}
+      {coupon && <CouponField code={coupon[0]} setCode={coupon[1]} items={g.items} />}
       {children}
     </GlowCard>
   );
 }
 
 function Empty() {
-  const { d, href } = useI18n();
+  const { d } = useI18n();
+  const href = useStoreHref(), fashion = useStore().id === "fashion";
   return (
     <div className="space-y-4 py-20 text-center">
       <p className="text-xl font-semibold">{d.cart.empty}</p>
-      <p className="text-muted-foreground">{d.cart.emptyText}</p>
+      <p className="text-muted-foreground">{fashion ? "הקולקציה החדשה מחכה לך." : d.cart.emptyText}</p>
       <Link href={href("/#categories")} className="inline-block rounded-lg bg-foreground px-5 py-2.5 font-medium text-background">{d.nav.allProducts}</Link>
     </div>
   );
@@ -58,9 +103,11 @@ function Empty() {
 
 export function CartView() {
   const cat = useCatalog();
-  const { d, href, f } = useI18n();
+  const { d, f } = useI18n();
+  const href = useStoreHref(), { cart, useCart, id: store } = useStore();
   const m = money(cat);
   const items = useCart();
+  const coupon = useCoupon();
   const rows = priced(cat, items);
   const lines = rows.flatMap((r) => (r.l ? [r.l] : []));
   if (!items.length) return <Empty />;
@@ -86,10 +133,10 @@ export function CartView() {
                 </div>
                 {r.l ? <>
                   <p className="text-xs text-muted-foreground">{r.l.labels.map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>
-                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  {store === "print" && <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     {f(d.cart.production, { label: r.l.productionLabel, n: r.l.productionDays })} ·
                     {r.i.artwork ? <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><FileText className="h-3.5 w-3.5" />{r.i.fileName ?? d.cart.file}</span> : <span className="text-amber-700 dark:text-amber-400">{d.cart.noFile}</span>}
-                  </p>
+                  </p>}
                 </> : <p className="text-sm text-red-600 dark:text-red-400">{r.err}</p>}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
                   {r.l && p && !p.options.some((o) => o.kind === "split") && (
@@ -106,11 +153,11 @@ export function CartView() {
             </li>
           );
         })}
-        <p className="text-xs text-muted-foreground">{d.cart.check}</p>
+        {store === "print" && <p className="text-xs text-muted-foreground">{d.cart.check}</p>}
       </ul>
       <div className="min-w-0 lg:col-span-4">
         <div className="lg:sticky lg:top-24">
-          <Summary lines={lines} method="home">
+          <Summary lines={lines} method="home" coupon={coupon}>
             <Link href={href("/checkout")} aria-disabled={lines.length !== rows.length} className={`block rounded-lg bg-foreground py-3 text-center font-medium text-background ${lines.length !== rows.length ? "pointer-events-none opacity-40" : ""}`}>{d.cart.toCheckout}</Link>
             <Link href={href("/#categories")} className="block py-2 text-center text-sm text-muted-foreground hover:text-foreground">{d.cart.continue}</Link>
           </Summary>
@@ -124,7 +171,8 @@ const SHIP_ICON = { pickup: Store, home: Truck, express: Zap };
 
 export function Checkout() {
   const cat = useCatalog();
-  const { lang, d, f, href } = useI18n();
+  const { lang, d, f, href: siteHref } = useI18n();
+  const href = useStoreHref(), { cart, useCart, id: store } = useStore();
   const k = d.checkout, STEPS = k.steps, m = money(cat), mk = cat.market ?? HE_MARKET, il = lang === "he";
   const items = useCart();
   const today = useToday();
@@ -137,6 +185,7 @@ export function Checkout() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState<{ id: string; total: number; phone: string; emailed?: string }>();
+  const coupon = useCoupon();
   const me = useMe();
   // signed in: details come from the account until the customer types over them
   const c: Record<string, string> = { ...(me ? Object.fromEntries(Object.entries({ name: me.name, phone: me.phone, email: me.email, ...me.profile }).filter(([, v]) => v)) as Record<string, string> : {}), ...typed };
@@ -146,7 +195,7 @@ export function Checkout() {
   if (me === null) return ( // orders need an account
     <div className="mx-auto max-w-md space-y-4 rounded-2xl border p-6 text-center">
       <p className="text-sm text-muted-foreground">{d.account.checkoutHint}</p>
-      <Link href={`${href("/account")}?next=${encodeURIComponent(href("/checkout"))}`} className="block rounded-lg bg-foreground py-3 font-medium text-background">{d.account.checkoutLogin}</Link>
+      <Link href={`${siteHref("/account")}?next=${encodeURIComponent(href("/checkout"))}`} className="block rounded-lg bg-foreground py-3 font-medium text-background">{d.account.checkoutLogin}</Link>
     </div>
   );
 
@@ -160,9 +209,9 @@ export function Checkout() {
     setErr(""); setBusy(true);
     try {
       const r = await (await fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lang, items: items.map(({ productId, quantity, options, split, production, artwork, placement, files }) => ({ productId, quantity, options, split, production, artwork, placement, files })), shipping: method, customer: c }) })).json();
+        body: JSON.stringify({ lang, store, coupon: coupon[0] || undefined, items: items.map(({ productId, quantity, options, split, production, artwork, placement, files }) => ({ productId, quantity, options, split, production, artwork, placement, files })), shipping: method, customer: c }) })).json();
       if (r.error) throw new Error(r.error);
-      setDone({ ...r, phone: c.phone, emailed: c.email || undefined }); cart.clear();
+      setDone({ ...r, phone: c.phone, emailed: c.email || undefined }); cart.clear(); coupon[1]("");
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
@@ -211,7 +260,7 @@ export function Checkout() {
             </form>
           )}
           {step === 2 && (
-            <PaymentStep total={totals(cat, lines, method).total} busy={busy} err={err} canSubmit={lines.length === rows.length} onPhoneOrder={submit}
+            <PaymentStep total={totals(cat, lines, method, coupon[0]).total} busy={busy} err={err} canSubmit={lines.length === rows.length} onPhoneOrder={submit}
               recap={<div className="rounded-xl border p-4 text-sm text-foreground/80">
                 <p>{c.name} · <span dir="ltr">{c.phone}</span>{c.email && ` · ${c.email}`}</p>
                 <p className="text-muted-foreground">{cat.shipping[method].label}{method !== "pickup" && ` — ${c.address}, ${c.city}${c.zip ? ` ${c.zip}` : ""}`}</p>
@@ -221,7 +270,7 @@ export function Checkout() {
       </div>
       <div className="space-y-3 lg:col-span-4">
         <div className="space-y-3 lg:sticky lg:top-24">
-          <Summary lines={lines} method={method} />
+          <Summary lines={lines} method={method} coupon={coupon} />
           <ul className="space-y-2">{rows.map((r) => <li key={r.i.key} className="flex items-center gap-3 text-sm"><Thumb i={r.i} l={r.l} /><span className="flex-1">{r.l ? `${num(cat, r.l.quantity)} × ${r.l.productName}` : r.err}</span>{r.l && <span>{m(withVat(r.l.subtotal, cat))}</span>}</li>)}</ul>
         </div>
       </div>
@@ -231,7 +280,8 @@ export function Checkout() {
 
 /** Order confirmation + "email me the order details" (if no email was given, or to send to another address). */
 function Done({ order, total, onEmailed }: { order: { id: string; phone: string; emailed?: string }; total: string; onEmailed: (email: string) => void }) {
-  const { lang, d, href, f } = useI18n();
+  const { lang, d, f } = useI18n();
+  const href = useStoreHref();
   const k = d.checkout;
   const [email, setEmail] = useState("");
   const [again, setAgain] = useState(false);

@@ -62,7 +62,13 @@ create table if not exists password_resets (
   expires_at timestamptz not null
 );
 alter table orders add column if not exists user_id text;
-create index if not exists orders_user_idx on orders (user_id, created_at desc);`;
+create index if not exists orders_user_idx on orders (user_id, created_at desc);
+create table if not exists likes (
+  product_id text not null,
+  visitor text not null,
+  created_at timestamptz not null default now(),
+  primary key (product_id, visitor)
+);`;
 
 type Sql = ReturnType<typeof postgres>;
 const g = globalThis as unknown as { __dfusSql?: Sql; __dfusReady?: Promise<unknown>; __dfusSchema?: string };

@@ -79,6 +79,7 @@ const STYLES = `
   .nv-dock .nimbus-nav .nimbus-item[aria-current="page"] .nimbus-label{max-width:6em}} /* bottom dock: ×1.12×1.1; 6 items + the open label fit 375px */
 @media (max-width:374px){.nv-dock .nimbus-item{padding:0 8px}}
 /* icon-only modes: the selected item opens up and shows its name next to the icon */
+@media (max-width:1279px){.nimbus-nav[data-many] .nimbus-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}} /* 6+ items: labels only from 1280px */
 .nimbus-nav .nimbus-item[aria-current="page"] .nimbus-label{position:static;width:auto;height:auto;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;clip:auto;animation:nvLabel .4s ease both}
 @keyframes nvLabel{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.nv-ico svg,.nv-ico::before,.nv-ico::after{animation:none!important;transition:none}}
@@ -370,7 +371,7 @@ export function LiquidNav({ items, active, onPick, accent = BRAND, label, compac
   const acc = (dark ? accent.dark : accent.light).map((v) => Math.round(v * 255)).join(" ");
 
   return (
-    <nav ref={navRef} aria-label={label} className={["nimbus-nav", className].filter(Boolean).join(" ")} data-compact={compact || undefined} data-none={active < 0}
+    <nav ref={navRef} aria-label={label} className={["nimbus-nav", className].filter(Boolean).join(" ")} data-compact={compact || undefined} data-many={items.length > 5 || undefined} data-none={active < 0}
       style={{ "--n-acc": acc } as React.CSSProperties}
       onKeyDown={onKeyDown} onPointerMove={onMove} onPointerLeave={() => { st.current.mouse.on = false; loop(); }}
       onPointerDown={(e) => { const p = local(e.clientX, e.clientY); ripple(p.x, p.y, 0.8); }}>

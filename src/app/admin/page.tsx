@@ -5,7 +5,7 @@ import { ChevronDown, Download, MessageCircle, Globe, Mail } from "lucide-react"
 import { NoDb, Spinner } from "@/components/admin/common";
 import { listOrders, orderStats, STATUSES, type Order } from "@/lib/orders";
 import { HAS_DB } from "@/lib/db";
-import { fill, lineFiles, money, type Market, type SideFile } from "@/lib/catalog";
+import { fill, grossLines, lineFiles, money, type Market, type SideFile } from "@/lib/catalog";
 import { LOCALES, LOCALE_META, isLocale } from "@/i18n/config";
 import { adminI18n } from "@/i18n/admin/server";
 import { GlowCard } from "@/components/glow-card";
@@ -105,6 +105,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin">["sea
                       {o.customer.notes && <dd className="text-muted-foreground">{fill(T.notes, { x: o.customer.notes })}</dd>}
                       <dt className="pt-2 text-xs text-muted-foreground">{T.market}</dt>
                       <dd lang={ol}>{LOCALE_META[ol].name} · {o.currency ?? "ILS"}</dd>
+                      {o.store === "fashion" && <dd className="w-fit rounded-full border border-pink-400/50 px-2 py-0.5 text-xs text-pink-700 dark:text-pink-300">Atelier · אופנה</dd>}
                       <dd className="flex items-center gap-1.5 pt-1 text-xs text-muted-foreground">{o.source === "chat" ? <><MessageCircle className="h-3.5 w-3.5" /> {T.viaChat}</> : <><Globe className="h-3.5 w-3.5" /> {T.viaSite}</>}</dd>
                       <dd><a href={`/admin/email-preview?id=${o.id}`} target="_blank" className="inline-flex items-center gap-1.5 py-1 text-xs text-muted-foreground hover:text-foreground"><Mail className="h-3.5 w-3.5" /> {T.email}</a></dd>
                     </dl>
@@ -115,8 +116,8 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin">["sea
                           <div className="min-w-0 flex-1 space-y-2">
                             <p className="font-medium">{n(l.quantity)} × {l.productName} <span className="text-muted-foreground">· {fill(T.perUnit, { x: m(l.unitPrice) })}</span></p>
                             <p className="text-xs text-muted-foreground">{l.labels.map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>
-                            <p className="text-xs text-muted-foreground">{fill(T.production, { label: l.productionLabel, days: l.productionDays })}{l.setup > 0 && ` · ${fill(T.setup, { x: m(l.setup) })}`}</p>
-                            {(lineFiles(l).length ? lineFiles(l) : [{ side: "front" }]).map((f: SideFile, k) => (
+                            {!o.store && <p className="text-xs text-muted-foreground">{fill(T.production, { label: l.productionLabel, days: l.productionDays })}{l.setup > 0 && ` · ${fill(T.setup, { x: m(l.setup) })}`}</p>}
+                            {!o.store && (lineFiles(l).length ? lineFiles(l) : [{ side: "front" }]).map((f: SideFile, k) => (
                               <div key={k} className="flex gap-3 rounded-lg bg-muted/40 p-2">
                                 {f.artwork && !f.artwork.endsWith(".pdf") ? (
                                   // eslint-disable-next-line @next/next/no-img-element -- auth-protected file, not for next/image
@@ -133,12 +134,20 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin">["sea
                           <span className="font-semibold" dir="ltr">{m(l.subtotal)}</span>
                         </div>
                       ))}
+                      {o.store === "fashion" ? (() => { const g = grossLines(o.totals, 0.18); return ( // shelf prices incl. VAT
+                      <dl className="grid grid-cols-2 gap-y-1 pt-1 sm:w-72">
+                        <dt className="text-muted-foreground">{T.subtotal}</dt><dd dir="ltr" className="text-end">{m(g.items)}</dd>
+                        {!!o.totals.discount && <><dt className="text-muted-foreground">קופון {o.totals.coupon}</dt><dd dir="ltr" className="text-end">−{m(o.totals.discount)}</dd></>}
+                        <dt className="text-muted-foreground">{o.totals.shippingLabel}</dt><dd dir="ltr" className="text-end">{g.shipping ? m(g.shipping) : T.free}</dd>
+                        <dt className="font-semibold">{T.grand}</dt><dd dir="ltr" className="text-end font-semibold">{m(o.totals.total)}</dd>
+                        <dt className="text-xs text-muted-foreground">{T.vat}</dt><dd dir="ltr" className="text-end text-xs text-muted-foreground">{m(o.totals.vat)}</dd>
+                      </dl>); })() : (
                       <dl className="grid grid-cols-2 gap-y-1 pt-1 sm:w-72">
                         <dt className="text-muted-foreground">{T.subtotal}</dt><dd dir="ltr" className="text-end">{m(o.totals.subtotal)}</dd>
                         <dt className="text-muted-foreground">{o.totals.shippingLabel}</dt><dd dir="ltr" className="text-end">{o.totals.shipping ? m(o.totals.shipping) : T.free}</dd>
                         <dt className="text-muted-foreground">{T.vat}</dt><dd dir="ltr" className="text-end">{m(o.totals.vat)}</dd>
                         <dt className="font-semibold">{T.grand}</dt><dd dir="ltr" className="text-end font-semibold">{m(o.totals.total)}</dd>
-                      </dl>
+                      </dl>)}
                       <form action={updateStatus} className="flex items-center gap-2">
                         <input type="hidden" name="id" value={o.id} />
                         <select name="status" defaultValue={o.status} aria-label={T.statusAria} className="rounded-lg border border-input bg-transparent px-2 py-1.5">

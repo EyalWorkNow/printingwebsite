@@ -1,7 +1,7 @@
 import { SITE_URL } from "@/lib/env";
 import path from "node:path";
 import nodemailer from "nodemailer";
-import { addBusinessDays, fill, lineFiles, money, HE_MARKET, type Line } from "./catalog";
+import { addBusinessDays, fill, grossLines, lineFiles, money, HE_MARKET, type Line } from "./catalog";
 import { type Order } from "./orders";
 import { read } from "./storage";
 import { DEFAULT_LOCALE, LOCALE_META, localePath, type Locale } from "@/i18n/config";
@@ -85,7 +85,10 @@ ${hero(badge)}${inner}<tr><td align="center" class="rise" style="padding:12px 0 
 
 const row = (L: L, k: string, v: string, strong = false) =>
   `<tr><td style="padding:4px 0;color:#a3a3a3;font-size:14px">${k}</td><td align="${L.dir === "rtl" ? "left" : "right"}" style="padding:4px 0;font-size:${strong ? 18 : 14}px;color:#fff;${strong ? "font-weight:700" : ""}">${v}</td></tr>`;
-const priceTable = (o: Order, L: L) => { const t = o.totals, e = L.d.email; return `<table role="presentation" width="100%">
+const priceTable = (o: Order, L: L) => { const t = o.totals, e = L.d.email;
+  if (o.store === "fashion") { const g = grossLines(t, 0.18); return `<table role="presentation" width="100%">
+${row(L, e.products, esc(L.m(g.items)))}${t.discount ? row(L, `קופון ${esc(t.coupon ?? "")}`, "−" + esc(L.m(t.discount))) : ""}${row(L, esc(t.shippingLabel), g.shipping ? esc(L.m(g.shipping)) : esc(e.free))}${row(L, e.total, esc(L.m(t.total)), true)}${row(L, e.vat + " (כלול)", esc(L.m(t.vat)))}</table>`; }
+  return `<table role="presentation" width="100%">
 ${row(L, e.products, esc(L.m(t.subtotal)))}${row(L, esc(t.shippingLabel), t.shipping ? esc(L.m(t.shipping)) : esc(e.free))}${t.vat ? row(L, e.vat, esc(L.m(t.vat))) : ""}${row(L, e.total, esc(L.m(t.total)), true)}</table>`; };
 const two = (a: string, b: string) => `<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td class="col" width="50%" valign="top" style="padding:0 0 12px 6px">${a}</td><td class="col" width="50%" valign="top" style="padding:0 6px 12px 0">${b}</td></tr></table></td></tr>`;

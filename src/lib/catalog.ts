@@ -38,7 +38,7 @@ const SHIPPING: Record<ShippingId, Shipping> = {
   express: { label: "שליח אקספרס", desc: "יום עסקים אחד אחרי הייצור", price: 79, days: 1, freeFrom: 0 },
 };
 
-export type Category = { id: string; name: string; desc: string; image?: string };
+export type Category = { id: string; name: string; desc: string; image?: string; short?: string }; // short: label in the header nav
 const CATEGORIES: Category[] = [
   { id: "print", name: "מוצרי דפוס", desc: "כרטיסי ביקור, פליירים, ברושורים, נייר לוגו ומחברות", image: "/img/brochure.webp" },
   { id: "signs", name: "מדבקות ושילוט", desc: "מדבקות בחיתוך, פוסטרים, רול-אפ והדפסה על קנבס", image: "/img/poster.webp" },
@@ -218,7 +218,17 @@ export const fill = (s: string, v: Record<string, string | number>) => s.replace
 
 /** Owner's per-market tweaks on top of the calibrated market prices (src/i18n/markets.ts): exchange rate, whole-market %, per-product %. */
 export type MarketAdjust = { fx?: number; adj?: number; products?: Record<string, number> };
-export type Catalog = { categories: Category[]; products: Product[]; production: Record<ProductionId, Production>; shipping: Record<ShippingId, Shipping>; market?: Market; t?: CatalogText; markets?: Record<string, MarketAdjust> };
+export type Catalog = { categories: Category[]; products: Product[]; production: Record<ProductionId, Production>; shipping: Record<ShippingId, Shipping>; market?: Market; t?: CatalogText; markets?: Record<string, MarketAdjust>;
+  /** shelf prices incl. VAT (fashion store): the total is the sum of the shown prices and VAT is backed out of it, so 2 × ₪349 is ₪698, never ₪697.99 */
+  gross?: boolean;
+  /** discount codes (upper-case keys); only for gross-priced stores */
+  coupons?: Record<string, Coupon> };
+/** pct: 0.1 = 10% off the items · off: fixed amount off (shelf currency) · min: items total needed (shelf prices) */
+export type Coupon = { label: string; pct?: number; off?: number; min?: number; active?: boolean };
+export const couponOf = (cat: Pick<Catalog, "coupons">, code?: string) => {
+  const c = code ? cat.coupons?.[code.trim().toUpperCase()] : undefined;
+  return c && c.active !== false ? c : undefined;
+};
 const mk = (cat?: Pick<Catalog, "market">) => cat?.market ?? HE_MARKET;
 const tx = (cat?: Pick<Catalog, "t">) => cat?.t ?? CATALOG_TEXT;
 /** Built-in catalog. The live one is data/catalog.json (edited in /admin/catalog) — see catalog-store.ts. */
@@ -230,14 +240,16 @@ const r2 = (n: number) => Math.round(n * 100 + 1e-9) / 100; // epsilon: 1.425 mu
 const r4 = (n: number) => Math.round(n * 10000 + 1e-9) / 10000;
 /** Sub-10-cent amounts (unit prices of bulk paper) keep up to 4 decimals so they never show as 0. */
 const decimals = (n: number) => (n !== 0 && Math.abs(n) < 0.1 ? 4 : 2);
-export const ils = (n: number) => `₪${n.toLocaleString("he-IL", { minimumFractionDigits: 0, maximumFractionDigits: decimals(n) })}`;
+/** whole amounts without decimals (₪349), others always with agorot (₪404.10, never ₪404.1) */
+const minDec = (n: number) => (Number.isInteger(Math.round(n * 100) / 100) ? 0 : 2);
+export const ils = (n: number) => `₪${n.toLocaleString("he-IL", { minimumFractionDigits: minDec(n), maximumFractionDigits: decimals(n) })}`;
 /** Price formatter for a catalog's market (₪ / $ / € / AED). */
 export function money(cat?: Pick<Catalog, "market">) {
   const m = mk(cat);
   if (m.currency === "ILS") return ils;
-  const f = (d: number) => new Intl.NumberFormat(m.intl, { style: "currency", currency: m.currency, minimumFractionDigits: 0, maximumFractionDigits: d });
-  const f2 = f(2), f4 = f(4);
-  return (n: number) => (decimals(n) === 4 ? f4 : f2).format(n);
+  const f = (min: number, d: number) => new Intl.NumberFormat(m.intl, { style: "currency", currency: m.currency, minimumFractionDigits: min, maximumFractionDigits: d });
+  const whole = f(0, 2), f2 = f(2, 2), f4 = f(2, 4);
+  return (n: number) => (decimals(n) === 4 ? f4 : minDec(n) ? f2 : whole).format(n);
 }
 export const num = (cat: Pick<Catalog, "market"> | undefined, n: number) => n.toLocaleString(mk(cat).intl);
 export const findProduct = (cat: Catalog, id: string) => cat.products.find((p) => p.id === id || p.name === id);
@@ -350,18 +362,33 @@ function lineArt(p: Product, sel: Record<string, string>, input: LineInput, t: C
   return { files: files.length ? files : undefined, artwork: files[0]?.artwork, placement: files[0]?.placement };
 }
 
-export type Totals = { subtotal: number; shipping: number; vat: number; total: number; shippingMethod: ShippingId; shippingLabel: string; shippingDays: number };
-export function totals(cat: Catalog, lines: Pick<Line, "subtotal">[], method: string = "home"): Totals {
+export type Totals = { subtotal: number; shipping: number; vat: number; total: number; shippingMethod: ShippingId; shippingLabel: string; shippingDays: number; discount?: number; coupon?: string };
+export function totals(cat: Catalog, lines: (Pick<Line, "subtotal"> & Partial<Pick<Line, "unitPrice" | "quantity" | "setup">>)[], method: string = "home", couponCode?: string): Totals {
   const live = liveShipping(cat);
   const m = (live.includes(method as ShippingId) ? method : live.includes("home") ? "home" : live[0]) as ShippingId;
   if (!m) throw new Error(tx(cat).noShipping);
   const subtotal = r2(lines.reduce((s, l) => s + l.subtotal, 0));
   const s = cat.shipping[m];
   const shipping = s.freeFrom && subtotal >= s.freeFrom ? 0 : s.price;
+  if (cat.gross) {
+    const gross = (n: number) => r2(n * (1 + mk(cat).vat));
+    const items = r2(lines.reduce((t, l) => t + (l.unitPrice !== undefined ? gross(l.unitPrice) * (l.quantity ?? 1) + gross(l.setup ?? 0) : gross(l.subtotal)), 0));
+    // coupon: off the items (never below 0, never on shipping); a code below its minimum simply doesn't apply here — createOrder rejects it
+    const c = couponOf(cat, couponCode), ok = c && items > 0 && items >= (c.min ?? 0);
+    const discount = ok ? Math.min(items, r2(c.pct ? items * c.pct : c.off ?? 0)) : 0;
+    const total = r2(items - discount + gross(shipping));
+    return { subtotal, shipping, vat: r2(total - total / (1 + mk(cat).vat)), total, shippingMethod: m, shippingLabel: s.label, shippingDays: s.days,
+      ...(discount > 0 && { discount, coupon: couponCode!.trim().toUpperCase() }) };
+  }
   const vat = r2((subtotal + shipping) * mk(cat).vat);
   return { subtotal, shipping, vat, total: r2(subtotal + shipping + vat), shippingMethod: m, shippingLabel: s.label, shippingDays: s.days };
 }
 
+/** Shelf-price view of totals (gross stores): items incl. VAT before the coupon, shipping incl. VAT — they add up to the total. */
+export function grossLines(t: Totals, vat: number) {
+  const shipping = r2(t.shipping * (1 + vat));
+  return { items: r2(t.total - shipping + (t.discount ?? 0)), shipping };
+}
 export const withVat = (n: number, cat?: Pick<Catalog, "market">) => { const v = n * (1 + mk(cat).vat); return Math.abs(v) < 0.1 ? r4(v) : r2(v); };
 /** Lowest per-unit price incl. VAT (default options, largest preset, cheapest production) — for "החל מ-" labels. */
 export function fromPrice(cat: Catalog, p: Product) {

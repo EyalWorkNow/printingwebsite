@@ -1,17 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { after } from "next/server";
-import { priceLine, totals, type Line, type LineInput, type Totals } from "./catalog";
+import { couponOf, priceLine, totals, type Line, type LineInput, type Totals } from "./catalog";
 import { getCatalog, localized, readCatalog } from "./catalog-store";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
 import { DICTS } from "@/i18n/dicts";
 import { db } from "./db";
+import { FASHION_CATALOG } from "@/fashion/catalog";
 
 // Orders live in the business database (lib/db.ts, table `orders`: searchable columns + the full order as jsonb).
 // Customer files are in lib/storage (uploads/<id>).
 
 export type Customer = { name: string; phone: string; email?: string; address?: string; city?: string; zip?: string; notes?: string; business?: string; businessId?: string };
 /** lang/currency: the site language the order came from and the market currency its prices are in (₪ when missing). */
-export type Order = { id: string; createdAt: string; source: "site" | "chat"; items: Line[]; totals: Totals; payment: "phone"; customer: Customer; status: Status; lang?: Locale; currency?: string };
+export type Order = { id: string; createdAt: string; source: "site" | "chat"; items: Line[]; totals: Totals; payment: "phone"; customer: Customer; status: Status; lang?: Locale; currency?: string; store?: "fashion" };
 
 export const STATUSES = ["התקבלה", "בהכנה", "נשלחה", "בוטלה"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -35,17 +36,23 @@ export function validateCustomer(c: Record<string, unknown>, needsAddress = true
   return out;
 }
 
-export async function createOrder(input: { items: LineInput[]; shipping?: string; customer: Record<string, unknown>; source: Order["source"]; lang?: unknown; userId?: string }): Promise<Order> {
-  const lang = isLocale(input.lang) ? input.lang : DEFAULT_LOCALE, e = DICTS[lang].errors;
+export async function createOrder(input: { items: LineInput[]; shipping?: string; customer: Record<string, unknown>; source: Order["source"]; lang?: unknown; userId?: string; store?: unknown; coupon?: unknown }): Promise<Order> {
+  const fashion = input.store === "fashion"; // the /fashion store: Hebrew only, its own catalog
+  const lang = fashion ? DEFAULT_LOCALE : isLocale(input.lang) ? input.lang : DEFAULT_LOCALE, e = DICTS[lang].errors;
   if (!Array.isArray(input.items) || !input.items.length) throw new Error(e.emptyCart);
   if (input.items.length > 30) throw new Error(e.tooMany);
-  const cat = lang === DEFAULT_LOCALE ? await getCatalog() : await localized(await readCatalog(), lang); // priced in the order's market
+  const cat = fashion ? FASHION_CATALOG : lang === DEFAULT_LOCALE ? await getCatalog() : await localized(await readCatalog(), lang); // priced in the order's market
   const items = input.items.map((i) => priceLine(cat, i)); // prices are always recomputed server-side, from the live catalog
-  const t = totals(cat, items, input.shipping);
+  const code = typeof input.coupon === "string" && input.coupon.trim() ? input.coupon.trim().slice(0, 40) : undefined;
+  const t = totals(cat, items, input.shipping, code);
+  if (code && !t.discount) { // say why, instead of silently charging full price
+    const c = couponOf(cat, code);
+    throw new Error(c ? `קוד הקופון ${code.toUpperCase()} תקף בקנייה מעל ₪${c.min}` : `קוד הקופון ${code} לא תקף`);
+  }
   const order: Order = {
     id: `DP-${Date.now().toString(36).toUpperCase()}${randomUUID().slice(0, 2).toUpperCase()}`, createdAt: new Date().toISOString(), source: input.source, items, totals: t, payment: "phone",
     customer: validateCustomer(input.customer ?? {}, t.shippingMethod !== "pickup", lang), status: "התקבלה",
-    lang, currency: cat.market?.currency ?? "ILS",
+    lang, currency: cat.market?.currency ?? "ILS", ...(fashion && { store: "fashion" as const }),
   };
   const sql = await db();
   await sql`insert into orders ${sql({ ...row(order), user_id: input.userId ?? null, data: sql.json(order as never) })}`;

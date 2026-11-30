@@ -9,7 +9,7 @@ import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 // Hover/focus a card → product name, lowest unit price and a details link; the strip pauses while the pointer is on it.
 export type HeroItem = { id: string; name: string; image: string; price: string; href: string };
 type Props = {
-  title1: string; title2: string; text: string; cta: string; ctaHref: string; chat: string;
+  title1: string; title2: string; text: string; cta: string; ctaHref: string; chat?: string; // chat: label of the "#chat" button (omit to hide it)
   fromLabel: string; perUnit: string; details: string; items: HeroItem[]; dir: "rtl" | "ltr";
 };
 
@@ -34,7 +34,7 @@ export function HeroMarquee(p: Props) {
         <motion.span whileHover={still ? undefined : { scale: 1.05 }} whileTap={still ? undefined : { scale: 0.95 }} className="inline-block">
           <Link href={p.ctaHref} className="inline-block rounded-full bg-foreground px-8 py-3 font-semibold text-background shadow-lg">{p.cta}</Link>
         </motion.span>
-        <a href="#chat" className="flex items-center gap-2 rounded-full border px-6 py-3 font-medium text-foreground/80 hover:border-foreground/40"><MessageCircle className="h-4 w-4" /> {p.chat}</a>
+        {p.chat && <a href="#chat" className="flex items-center gap-2 rounded-full border px-6 py-3 font-medium text-foreground/80 hover:border-foreground/40"><MessageCircle className="h-4 w-4" /> {p.chat}</a>}
       </motion.div>
 
       {/* full-bleed strip; dir=ltr so the loop math is the same in RTL; cards set their own direction */}
