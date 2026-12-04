@@ -7,7 +7,7 @@ import { LeadForm } from "./lead-form";
 import { plans } from "./plans";
 
 const title = "אתר לעסקי הדפסה ושילוט";
-const description = "בוחרים בין אתר בבעלותכם ובניהול עצמי לבין אתר עם אחסון, תחזוקה ותמיכה. הצעה לקבוצות ״הדפסה ושילוט בישראל״.";
+const description = "חנות לעסקי הדפסה ושילוט עם דומיין ומייל עסקי, קטלוג פתיחה וחיבור לסליקה. בחרו בין ניהול עצמי לשירות מנוהל.";
 
 export const metadata: Metadata = {
   title,
@@ -27,7 +27,7 @@ export default async function LandingPage() {
         <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">לקבוצות הוואטסאפ ״הדפסה ושילוט בישראל״</p>
         <h1 className="mt-3 text-balance text-4xl font-bold leading-tight tracking-tight sm:text-6xl">{title}</h1>
         <p className="mx-auto mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
-          חנות אונליין שמאפשרת ללקוחות לראות מוצרים ולהזמין מהעסק שלכם. בחרו איך תרצו לנהל ולתחזק את האתר.
+          אנחנו מקימים עבורכם חנות אונליין עם דומיין, מייל עסקי וקטלוג פתיחה. את ההזמנה הראשונה נבדוק יחד לפני ההשקה.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a href="#contact" className={`${linkStyle} bg-foreground text-background hover:opacity-90`}>השאירו פרטים</a>
@@ -58,16 +58,32 @@ export default async function LandingPage() {
             </article>
           ))}
         </div>
-        <dl className="grid gap-4 rounded-2xl bg-muted p-5 leading-relaxed md:grid-cols-2 sm:px-7">
+      </section>
+
+      <section aria-labelledby="setup-heading" className="space-y-4">
+        <h2 id="setup-heading" className="text-2xl font-bold">מה אנחנו מסדרים לכם לפני ההשקה?</h2>
+        <dl className="grid gap-x-10 gap-y-5 rounded-2xl bg-muted p-5 leading-relaxed sm:px-7 md:grid-cols-2">
           <div>
-            <dt className="font-semibold">חיבור לסליקה</dt>
-            <dd className="mt-1 text-muted-foreground">נחבר את ספק הסליקה שלכם או ספק מהספקים שאיתם אנחנו עובדים, לפי בחירתכם.</dd>
+            <dt className="font-semibold">דומיין ותיבת מייל לעסק</dt>
+            <dd className="mt-1 text-muted-foreground">נרשום דומיין סטנדרטי על שם העסק ונגדיר עליו תיבת מייל עסקית אחת. ההטבה כלולה לפי תקופת השירות המצוינת במחירון.</dd>
           </div>
           <div>
-            <dt className="font-semibold">חיבור למשלוחים</dt>
-            <dd className="mt-1 text-muted-foreground">אם תרצו, נחבר לאתר גם שירות משלוחים.</dd>
+            <dt className="font-semibold">קטלוג פתיחה והזמנת ניסיון</dt>
+            <dd className="mt-1 text-muted-foreground">נקים את המוצרים הראשונים מתוך המחירון שלכם, עם אפשרויות כמו חומר, מידה וגימור. לפני ההשקה נבדוק יחד הזמנה מלאה מהנייד.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold">סליקה ומשלוחים לפי בחירתכם</dt>
+            <dd className="mt-1 text-muted-foreground">נחבר את ספק הסליקה שלכם או ספק שאנחנו עובדים איתו. אם תרצו, נחבר גם שירות משלוחים.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold">אחריות על תנאי שימוש ונגישות</dt>
+            <dd className="mt-1 text-muted-foreground">אנחנו אחראים להכנה ולהטמעה של תנאי שימוש מותאמים לעסק, לביצוע התאמות נגישות ולפרסום הצהרת נגישות בעת המסירה. היקף האחריות לתיקונים ולעדכונים מפורט בהסכם השירות.</dd>
           </div>
         </dl>
+        <div className="rounded-2xl border border-border bg-card p-5 leading-relaxed sm:px-7">
+          <h3 className="font-semibold">אחסון ענן לקבצים בתשלום נוסף</h3>
+          <p className="mt-1 text-muted-foreground">אפשר להוסיף אחסון בענן לקובצי גרפיקה והפקה לפי נפח האחסון שהעסק צריך.</p>
+        </div>
       </section>
 
       <section id="contact" aria-labelledby="contact-heading" className="mx-auto max-w-2xl scroll-mt-5 rounded-2xl border border-border bg-card p-5 sm:p-8">
