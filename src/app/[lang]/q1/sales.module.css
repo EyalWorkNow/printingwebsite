@@ -206,7 +206,10 @@
 .formBox h3 { margin-block: 0 .7rem; }
 .formNote { margin-top: .55rem; }
 .footer { border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: .86rem; }
-.footer .shell { min-height: 4rem; }
+.footer .shell { min-height: 4rem; flex-wrap: wrap; column-gap: 1.25rem; row-gap: 0; }
+.footer nav { display: flex; flex-wrap: wrap; column-gap: 1rem; }
+:global(.a11y-contrast) .hero h1 span { color: var(--foreground); background: none; }
+
 .footer a { gap: .35rem; }
 .error { color: #a22121; font-weight: 650; }
 :global(.dark) .error { color: #fda4a4; }
@@ -226,6 +229,7 @@
   .hero { padding-top: 2rem; }
   .productStrip { margin-top: 1.35rem; }
   .feature { padding: .85rem; }
+  .footer { padding-bottom: 4.75rem; }
 }
 
 @media (max-width: 390px) {

@@ -7,7 +7,7 @@ import { FaqList } from "@/components/faq-list";
 import { GlowCard } from "@/components/glow-card";
 import { PrintHeroAccent } from "@/components/print-hero-accent";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { getLocale } from "@/i18n/server";
+import { getI18n } from "@/i18n/server";
 import { CampaignTracking } from "./campaign-tracking";
 import { OrderDemo, SavingsCalculator } from "./interactive";
 import { LeadForm } from "./lead-form";
@@ -65,7 +65,8 @@ const faq = [
 ];
 
 export default async function LandingPage() {
-  if (await getLocale() !== "he") notFound();
+  const { lang, href, d } = await getI18n();
+  if (lang !== "he") notFound();
   const preview = process.env.VERCEL_ENV === "preview";
 
   return (
@@ -182,7 +183,15 @@ export default async function LandingPage() {
         </section>
       </main>
 
-      <footer className={styles.footer}><div className={styles.shell}><span>תבל דפוס · בית תוכנה תבל</span><a href={whatsapp} target="_blank" rel="noopener noreferrer" data-q1-event="campaign_whatsapp" data-q1-label="footer_whatsapp">וואטסאפ <ArrowUpLeft size={14} aria-hidden="true" /><span className="sr-only"> (נפתח בלשונית חדשה)</span></a></div></footer>
+      <footer className={styles.footer}>
+        <div className={styles.shell}>
+          <span>תבל דפוס · בית תוכנה תבל</span>
+          <nav aria-label="קישורים בתחתית הדף">
+            <Link href={href("/accessibility")} prefetch={false}>{d.a11y.statement}</Link>
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" data-q1-event="campaign_whatsapp" data-q1-label="footer_whatsapp">וואטסאפ <ArrowUpLeft size={14} aria-hidden="true" /><span className="sr-only"> (נפתח בלשונית חדשה)</span></a>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }

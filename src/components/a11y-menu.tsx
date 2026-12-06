@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Accessibility, X, RotateCcw, Type, Contrast, Droplet, Link2, Pause, MousePointer2, AlignJustify, Focus, BookOpen, Heading } from "lucide-react";
 import { GlowCard } from "./glow-card";
 import { useI18n } from "@/i18n/client";
+import type { Dict } from "@/i18n/dict/he";
 
 // Accessibility menu (IS 5568 style). Each setting = a class on <html> (styles in globals.css), remembered in
 // localStorage and applied before paint by A11Y_SCRIPT, so pages never flash back to the defaults.
@@ -39,10 +40,13 @@ const store = {
 };
 
 export function A11yMenu() {
+  const { d, href } = useI18n();
+  return <A11yControls labels={d.a11y} statementHref={href("/accessibility")} />;
+}
+
+export function A11yControls({ labels: t, statementHref }: { labels: Dict["a11y"]; statementHref: string }) {
   const s = parse(useSyncExternalStore(store.sub, store.get, () => "")); // server + hydration: defaults
   const [open, setOpen] = useState(false);
-  const { d, href } = useI18n();
-  const t = d.a11y;
   const btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null);
   const set = (patch: Partial<State>) => store.set({ ...s, ...patch });
   const toggle = (id: string) => set({ toggles: s.toggles.includes(id) ? s.toggles.filter((x) => x !== id) : [...s.toggles, id] });
@@ -92,7 +96,7 @@ export function A11yMenu() {
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
               <button type="button" onClick={() => store.set(EMPTY)} disabled={!active} className="flex items-center gap-1.5 rounded-lg border px-3 py-2 hover:border-foreground/40 disabled:opacity-40"><RotateCcw className="h-4 w-4" /> {t.reset}</button>
-              <Link href={href("/accessibility")} onClick={() => setOpen(false)} className="py-2 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{t.statement}</Link>
+              <Link href={statementHref} onClick={() => setOpen(false)} className="py-2 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{t.statement}</Link>
             </div>
           </GlowCard>
         </div>
