@@ -5,7 +5,7 @@ import { NoDb, Spinner } from "@/components/admin/common";
 import { AdminHeader } from "@/components/admin-header";
 import { GlowCard } from "@/components/glow-card";
 import { HAS_DB } from "@/lib/db";
-import { breakdowns, overview, pages, products, sessions } from "@/lib/analytics";
+import { breakdowns, campaignFunnel, overview, pages, products, sessions } from "@/lib/analytics";
 import { productTags, type StoreId } from "@/lib/recs";
 import { NoTrackToggle } from "./no-track";
 import { Bars, Box, Ms, StorePicker, Table, fmtN, pct, storeOf, daysOf } from "./ui";
@@ -28,7 +28,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/admin/analytic
   if (!HAS_DB) return <NoDb />;
   const sp = (await searchParams) as Record<string, string | undefined>;
   const store: StoreId = storeOf(sp.store), days = daysOf(sp.days);
-  const [o, pg, pr, br, ss, tags] = await Promise.all([overview(store, days), pages(store, days), products(store, days), breakdowns(store, days), sessions(store, days), productTags(store)]);
+  const [o, pg, pr, br, ss, tags, campaign] = await Promise.all([overview(store, days), pages(store, days), products(store, days), breakdowns(store, days), sessions(store, days), productTags(store), store === "print" ? campaignFunnel(days) : []]);
   const k = o.kpi as Record<string, number>, f = o.funnel as Record<string, number>;
   const names = new Map(tags.map((t) => [t.p.id, t.p.name]));
   const productHref = (id: string) => `${store === "fashion" ? "/fashion" : ""}/p/${id}`;
@@ -42,6 +42,13 @@ async function Body({ searchParams }: { searchParams: PageProps<"/admin/analytic
         <h1 className="text-2xl font-bold">אנליטיקס</h1>
         <StorePicker base="/admin/analytics" store={store} days={days} />
       </div>
+
+      {store === "print" && <Box title="דף המכירה לבתי דפוס · לפי מקור וקמפיין">
+        <Table head={["מקור", "קמפיין", "ביקורים", "התחילו טופס", "לידים שנשלחו", "שיעור ליד", "לחצו לוואטסאפ"]}
+          rows={campaign.map((r) => [r.source, r.campaign, fmtN(r.visits), fmtN(r.starts), fmtN(r.leads), pct(r.visits ? r.leads / r.visits : 0), fmtN(r.whatsapp)])}
+          empty="אין אירועי קמפיין בתקופה שנבחרה" />
+        <p className="mt-2 text-xs text-muted-foreground">הספירה לפי ביקורים. קליק לוואטסאפ אינו ליד מאומת.</p>
+      </Box>}
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {([

@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { transport } from "@/lib/order-email";
 import { plans } from "./plans";
 
-type LeadResult = { status: "sent" } | {
+type LeadResult = { status: "sent" | "preview" | "ignored" } | {
   status: "error";
   message: string;
   attempt: number;
@@ -16,7 +16,7 @@ const hour = 60 * 60 * 1000;
 let resetAt = 0;
 
 export async function submitLead(previous: LeadResult | null, form: FormData): Promise<LeadResult> {
-  if (form.get("website")) return { status: "sent" };
+  if (form.get("website")) return { status: "ignored" };
 
   const rawName = form.get("name");
   const rawPhone = form.get("phone");
@@ -39,6 +39,7 @@ export async function submitLead(previous: LeadResult | null, form: FormData): P
     return invalid("הזינו מספר טלפון תקין.");
   }
   if (!plan) return invalid("בחרו את המסלול שמעניין אתכם.");
+  if (process.env.VERCEL_ENV === "preview") return { status: "preview" };
 
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "local";
   const now = Date.now();
@@ -61,7 +62,7 @@ export async function submitLead(previous: LeadResult | null, form: FormData): P
     await mail.t.sendMail({
       from: mail.from("דפוס"),
       to,
-      subject: `פנייה מקבוצות הדפסה ושילוט בישראל | ${plan.name}`,
+      subject: `פנייה מדף תבל דפוס | ${plan.name}`,
       text: `שם: ${name}\nטלפון לחזרה: ${phone}\nמסלול: ${plan.name} (${plan.price} · ${plan.period})`,
     });
     return { status: "sent" };

@@ -92,3 +92,28 @@ export async function journey(session: string) {
       group by session order by start desc limit 20`;
   return { events: ev as Row[], visitor, hist: hist as Row, others: others as Row[] };
 }
+
+/** Landing-page conversions by campaign. WhatsApp clicks are intent, not confirmed leads. */
+export async function campaignFunnel(days: number) {
+  const sql = await db();
+  return sql<{ source: string; campaign: string; visits: number; starts: number; leads: number; whatsapp: number }[]>`
+    with visits as (
+      select session,
+        coalesce((array_agg(nullif(props->>'utm_source', '') order by ts) filter (where nullif(props->>'utm_source', '') is not null))[1], 'ישיר / לא ידוע') as source,
+        coalesce((array_agg(nullif(props->>'utm_campaign', '') order by ts) filter (where nullif(props->>'utm_campaign', '') is not null))[1], '—') as campaign,
+        bool_or(type = 'campaign_form_start') as started,
+        bool_or(type = 'campaign_lead') as lead,
+        bool_or(type = 'campaign_whatsapp') as whatsapp
+      from events
+      where store = 'print' and path = '/q1' and ts > ${since(days)}
+        and type in ('campaign_view', 'campaign_form_start', 'campaign_lead', 'campaign_whatsapp')
+      group by session
+      having bool_or(type = 'campaign_view')
+    )
+    select source, campaign, count(*)::int visits,
+      count(*) filter (where started)::int starts,
+      count(*) filter (where lead)::int leads,
+      count(*) filter (where whatsapp)::int whatsapp
+    from visits group by source, campaign order by visits desc limit 30
+  `;
+}

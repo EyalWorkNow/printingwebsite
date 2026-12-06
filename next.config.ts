@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
   rewrites: async () => [{ source: "/__/:path*", destination: "https://printing-89be5.firebaseapp.com/__/:path*" }],
   turbopack: {
     rules: {
-      "*.css": {
+      // Tailwind transforms the global entry; leave CSS Modules to Next.js.
+      "globals.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

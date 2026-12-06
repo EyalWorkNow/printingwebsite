@@ -4,22 +4,30 @@ import { useActionState, useEffect, useRef } from "react";
 import { Check } from "lucide-react";
 import { submitLead } from "./actions";
 import { plans } from "./plans";
+import { campaignEvent } from "./campaign-tracking";
+import styles from "./sales.module.css";
 
-const field = "w-full rounded-xl border border-input bg-background px-4 py-3 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const field = "w-full rounded-xl border border-[#81968a] bg-white text-[#122521] px-4 py-3 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-export function LeadForm() {
+export function LeadForm({ preview }: { preview: boolean }) {
   const [result, action, pending] = useActionState(submitLead, null, "/q1");
   const confirmation = useRef<HTMLParagraphElement>(null);
+  const measured = useRef(false);
+  const started = useRef(false);
 
   useEffect(() => {
-    if (result?.status === "sent") confirmation.current?.focus();
+    if (result?.status === "sent" || result?.status === "preview") confirmation.current?.focus();
+    if (result?.status === "sent" && !measured.current) {
+      measured.current = true;
+      campaignEvent("campaign_lead", "confirmed", true);
+    }
   }, [result]);
 
-  if (result?.status === "sent") {
+  if (result?.status === "sent" || result?.status === "preview") {
     return (
-      <p ref={confirmation} role="status" tabIndex={-1} className="flex items-center gap-3 rounded-xl border border-border bg-background p-4 font-medium">
+      <p ref={confirmation} role="status" tabIndex={-1} className="flex items-center gap-3 rounded-xl border border-[#81968a] bg-white p-4 font-medium">
         <Check aria-hidden="true" className="size-5 shrink-0" />
-        תודה! הפרטים התקבלו ונחזור אליכם בהקדם.
+        {result.status === "preview" ? "הטופס תקין. זו תצוגה מקדימה, ולכן הפרטים לא נשלחו." : "תודה! הפרטים התקבלו ונחזור אליכם בהקדם."}
       </p>
     );
   }
@@ -27,7 +35,8 @@ export function LeadForm() {
   const error = result?.status === "error" ? result : null;
 
   return (
-    <form action={action} className="grid gap-4" aria-busy={pending}>
+    <form action={action} className="grid gap-4" aria-busy={pending} onInput={() => { if (!started.current) { started.current = true; campaignEvent("campaign_form_start", "contact"); } }}>
+      {preview && <p className={styles.formNote}>תצוגה מקדימה: הטופס לא שולח פרטים.</p>}
       <div key={error?.attempt} className="grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-1.5 font-medium">
@@ -50,11 +59,11 @@ export function LeadForm() {
         </label>
       </div>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-      <button type="submit" disabled={pending} className="min-h-12 rounded-xl bg-foreground px-5 py-3 font-semibold text-background hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:opacity-60">
-        {pending ? "שולחים…" : "חזרו אליי"}
+      <button type="submit" disabled={pending} className={styles.primary + " disabled:opacity-60"}>
+        {pending ? "שולחים…" : "תאמו איתי שיחה"}
       </button>
       <div aria-live="polite">
-        {error && <p className="text-sm font-medium text-red-700 dark:text-red-300">{error.message}</p>}
+        {error && <p className={styles.error}>{error.message}</p>}
       </div>
     </form>
   );
