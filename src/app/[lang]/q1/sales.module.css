@@ -31,6 +31,8 @@
 .hero h1{margin-block:1.2rem;font-size:clamp(2.7rem,5.3vw,5.3rem);font-weight:850;line-height:1.04;letter-spacing:-.038em;text-wrap:balance}
 .hero h1 strong{display:block;color:var(--green);font-weight:850}
 .intro{max-width:33rem;color:#e1eee7;font-size:clamp(1.03rem,1.4vw,1.27rem);line-height:1.65}
+.heroWhatsApp{display:inline-flex;min-height:44px;align-items:center;gap:.45rem;color:#c6f9db;text-underline-offset:.2em}
+.heroWhatsApp:hover,.storeLink{text-decoration:underline;text-underline-offset:.2em}
 .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-block:1.7rem 1.2rem}
 .heroNote{display:flex;gap:.5rem;align-items:flex-start;flex-wrap:wrap;color:#c0d8cc;font-size:.88rem;min-width:0}
 .heroNote svg{margin-block-start:4px;color:var(--green)}

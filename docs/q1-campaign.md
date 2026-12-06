@@ -1,7 +1,8 @@
 # Tevel Print · Q1 campaign
 
 - Landing page: `/q1` (Hebrew, canonical production URL unchanged).
-- Demonstration: `/q1/showcase` (noindex, no signup, order, charge, or upload). Inline artwork previews use browser object URLs only. The existing storefront remains unchanged.
+- Demonstration: `/q1/showcase` (noindex, no signup, order, charge, or upload). Inline artwork previews use browser object URLs only. The Hebrew storefront has a demonstration banner and a link back to the landing page.
+- The calculator shows time value and estimates after the monthly service fee.
 - Commercial terms are read from `src/app/[lang]/q1/plans.ts`; both plan IDs and their terms are unchanged.
 - Leads use the existing SMTP server action. Vercel Preview validates the form but never sends mail and never records campaign events.
 - WhatsApp is a click to Tevel's published business number. Confirm this number accepts WhatsApp before running ads; a click is not a confirmed lead.

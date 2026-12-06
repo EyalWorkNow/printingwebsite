@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type ChangeEvent } from "react";
 import { ArrowLeft, Check, ImageUp, PackageCheck, Sparkles } from "lucide-react";
+import { managedPrice } from "./plans";
 import { campaignEvent } from "./campaign-tracking";
 import styles from "./sales.module.css";
 
@@ -102,6 +103,8 @@ export function SavingsCalculator() {
   const ready = numeric.every((n) => n !== null) && Number.isInteger(numeric[0]);
   const [orders, minutes, remain, wage] = numeric.map((n) => n ?? 0);
   const hours = orders * Math.max(0, minutes - remain) / 60;
+  const monthlyValue = hours * wage;
+  const netMonthlyValue = monthlyValue - managedPrice;
 
   function useExample() {
     setInput({ orders: "120", minutes: "10", remain: "4", wage: "80" });
@@ -127,9 +130,11 @@ export function SavingsCalculator() {
         )}</div>
         <div className={styles.results} role="status">
           <div><strong>{ready ? format.format(hours) : "—"}</strong><span>שעות בחודש</span></div>
-          <div><strong><bdi>{ready ? shekels(hours * wage) : "—"}</bdi></strong><span>שווי זמן עבודה בחודש</span></div>
+          <div><strong><bdi>{ready ? shekels(monthlyValue) : "—"}</bdi></strong><span>שווי זמן עבודה בחודש</span></div>
+          <div><strong><bdi>{ready ? shekels(netMonthlyValue) : "—"}</bdi></strong><span>שווי חודשי בניכוי המנוי</span></div>
+          <div><strong><bdi>{ready ? shekels(netMonthlyValue * 12) : "—"}</bdi></strong><span>שווי שנתי בניכוי המנוי</span></div>
         </div>
-        <p className={styles.calcNote}>{mode || (ready ? (remain > minutes ? "אם הזמן לטיפול גדל, אין חיסכון לפי הנתונים שהוזנו." : "חישוב: כמות × הפרש בדקות ÷ 60 × עלות שעה.") : "הזינו ארבעה ערכים בטווח התקין. מספר ההזמנות חייב להיות שלם.")} אומדן בלבד, לפני עלויות מערכת והטמעה.</p>
+        <p className={styles.calcNote}>{mode || (ready ? (remain > minutes ? "אם הזמן לטיפול גדל, אין חיסכון לפי הנתונים שהוזנו." : "חישוב: כמות × הפרש בדקות ÷ 60 × עלות שעה.") : "הזינו ארבעה ערכים בטווח התקין. מספר ההזמנות חייב להיות שלם.")} החישוב מנכה את מחיר המסלול החודשי. זהו אומדן לשווי הזמן שמתפנה, לפני עלויות נוספות.</p>
       </div>
     </div>
   );

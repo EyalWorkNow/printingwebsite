@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowDown, ArrowUpLeft, Check, ClipboardList, ImageUp, MessageCircle, Plus, Sparkles, Tags } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getLocale } from "@/i18n/server";
@@ -39,16 +40,17 @@ const setup = [
   ["קטלוג פתיחה והזמנת ניסיון", "נקים מוצרים ראשונים לפי המחירון שלכם ונבדוק יחד הזמנה מלאה מהנייד לפני ההשקה."],
   ["דומיין ומייל עסקי", "נרשום דומיין סטנדרטי על שם העסק ונגדיר תיבת מייל עסקית אחת לפי תנאי המסלול."],
   ["סליקה ומשלוחים", "נחבר את ספק הסליקה שלכם או ספק שאנחנו עובדים איתו. אם תרצו, נחבר גם שירות משלוחים."],
-  ["תנאי שימוש ונגישות", "נכין תנאי שימוש מותאמים, נבצע התאמות נגישות ונפרסם הצהרת נגישות בעת המסירה. היקף האחריות לתיקונים ולעדכונים מפורט בהסכם השירות."],
+  ["אחריות על תנאי שימוש ונגישות", "נכין תנאי שימוש מותאמים, נבצע התאמות נגישות ונפרסם הצהרת נגישות בעת המסירה. היקף האחריות לתיקונים ולעדכונים מפורט בהסכם השירות."],
 ];
 
 const faq = [
+  ["אפשר לבדוק קבצים לפני אישור התשלום?", "בחנות ההדגמה העסק מקבל את ההזמנה והקבצים לבדיקה לפני אישור תשלום. עם חיבור הסליקה נתאם את סדר העבודה שמתאים לעסק שלכם."],
   ["אנחנו לא עובדים עם מחיר קבוע. זה עדיין מתאים?", "אפשר להתחיל במוצרים שאפשר לתמחר לפי כמות, חומר וגימור. עבודות חריגות שאין להן כלל מחיר יכולות להמשיך דרך הצעת מחיר ידנית."],
   ["אפשר להתחבר לספק הסליקה שכבר יש לי?", "כן. בהקמה בודקים את החיבור לספק שלכם או לספק שתבל עובדת איתו. גם חיבור משלוחים הוא לבחירתכם."],
   ["האם ההדמיה מבטיחה שהקובץ מוכן לדפוס?", "לא. ההדמיה נותנת ללקוח תצוגה מוקדמת. עדיין מומלץ לבדוק את הקובץ ואת המפרט לפני הייצור."],
   ["מי מעדכן מחירים ומוצרים?", "בניהול עצמי אתם מנהלים ומתחזקים את האתר. בשירות מנוהל תבל מטפלת בעדכוני מלאי, מחירים ומוצרים דרך שירות הוואטסאפ, לפי תנאי המסלול."],
   ["האם זה מחליף מערכת CRM?", "לא. כאן הדגש הוא על קבלת הזמנות. מערכת CRM לניהול הזמנות ולקוחות נמצאת בפיתוח ואינה מוצגת כיכולת זמינה."],
-  ["אפשר להזמין דרך אתר ההדגמה?", "אתר ההדגמה נועד להמחשה בלבד. המחירים והמוצרים שרואים בו מדגימים את התהליך ואינם הצעת מחיר של בית הדפוס שלכם."],
+  ["מה נסכם לפני ההצטרפות?", "נקבע יחד את היקף הקטלוג, נפרט את המחיר והמע״מ ועלויות הספקים אם יש, ונסכם את תנאי השירות ואת הטיפול בנתונים בעת סיומו."],
 ];
 
 export default async function LandingPage() {
@@ -61,7 +63,7 @@ export default async function LandingPage() {
       <a className={styles.skip} href="#main">דלגו לתוכן</a>
       <header className={styles.nav}>
         <div className={styles.shell + " " + styles.navInner}>
-          <a href="/q1" className={styles.wordmark} aria-label="תבל דפוס, ראש הדף"><span className={styles.brandMark} aria-hidden="true"><i /><i /><i /></span><span>תבל <b>דפוס</b></span></a>
+          <Link href="/q1" prefetch={false} className={styles.wordmark} aria-label="תבל דפוס, ראש הדף"><span className={styles.brandMark} aria-hidden="true"><i /><i /><i /></span><span>תבל <b>דפוס</b></span></Link>
           <nav aria-label="כותרת הדף">
             <a href="#workflow" data-q1-event="campaign_cta" data-q1-label="nav_workflow">איך זה עובד</a>
             <a href="#pricing" data-q1-event="campaign_cta" data-q1-label="nav_pricing">מסלולים</a>
@@ -81,6 +83,7 @@ export default async function LandingPage() {
                 <a className={styles.primary} href="#contact" data-q1-event="campaign_cta" data-q1-label="hero_contact">תאמו שיחת התאמה <ArrowUpLeft size={18} aria-hidden="true" /></a>
                 <a className={styles.secondary} href="#demo" data-q1-event="campaign_cta" data-q1-label="hero_demo">נסו את ההדגמה <ArrowDown size={17} aria-hidden="true" /></a>
               </div>
+              <a className={styles.heroWhatsApp} href={whatsapp} target="_blank" rel="noopener noreferrer" data-q1-event="campaign_whatsapp" data-q1-label="hero_whatsapp"><MessageCircle size={17} aria-hidden="true" /> דברו איתנו בוואטסאפ<span className="sr-only"> (נפתח בלשונית חדשה)</span></a>
               <p className={styles.heroNote}><Check size={16} aria-hidden="true" /> לפי המחירון שלכם <span aria-hidden="true">·</span> הזמנת ניסיון יחד לפני ההשקה</p>
             </div>
             <OrderDemo />
@@ -103,8 +106,8 @@ export default async function LandingPage() {
               {steps.map(([name, copy], i) => <li key={name}><span aria-hidden="true">0{i + 1}</span><h3>{name}</h3><p>{copy}</p></li>)}
             </ol>
             <div className={styles.demoStrip}>
-              <p><b>רוצים לראות את החנות המלאה?</b><br />אתר הדגמה להמחשה בלבד, לא להזמנה אמיתית.</p>
-              <a className={styles.outline} href={demo} data-q1-event="campaign_demo" data-q1-label="storefront">פתחו את אתר ההדגמה <ArrowUpLeft size={16} aria-hidden="true" /></a>
+              <p><b>רוצים לראות איך החנות נראית בפועל?</b><br />אפשר להתנסות במסלול לדוגמה או לצפות ב<Link className={styles.storeLink} href="/" prefetch={false} data-q1-event="campaign_demo" data-q1-label="live_catalog">חנות ההדגמה המלאה</Link>.</p>
+              <Link className={styles.outline} href={demo} prefetch={false} data-q1-event="campaign_demo" data-q1-label="storefront">פתחו את אתר ההדגמה <ArrowUpLeft size={16} aria-hidden="true" /></Link>
             </div>
           </div>
         </section>

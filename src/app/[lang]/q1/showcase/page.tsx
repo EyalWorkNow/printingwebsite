@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getLocale } from "@/i18n/server";
@@ -23,7 +24,7 @@ export default async function Showcase() {
   return <div className={styles.page} dir="rtl" data-q1-preview="true">
     <header className={styles.nav}><div className={`${styles.shell} ${styles.navInner}`}>
       <strong className={styles.wordmark}>תבל דפוס</strong>
-      <a className={styles.navCta} href="/q1#contact">שיחת התאמה <ArrowUpLeft size={16} aria-hidden="true" /></a>
+      <Link className={styles.navCta} href="/q1#contact" prefetch={false}>שיחת התאמה <ArrowUpLeft size={16} aria-hidden="true" /></Link>
     </div></header>
     <main className={`${styles.shell} ${styles.section}`}>
       <p className={styles.kicker}>אתר הדגמה · להמחשה בלבד</p>
@@ -36,7 +37,7 @@ export default async function Showcase() {
         </article>)}
       </div>
       <div className={styles.showcaseDemo}><OrderDemo /></div>
-      <a className={styles.outline} href="/q1">חזרה לדף המערכת</a>
+      <Link className={styles.outline} href="/q1" prefetch={false}>חזרה לדף המערכת</Link>
     </main>
   </div>;
 }

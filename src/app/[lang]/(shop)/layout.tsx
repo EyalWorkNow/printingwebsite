@@ -23,6 +23,12 @@ export default async function ShopLayout({ children }: LayoutProps<"/[lang]">) {
       <JsonLd data={siteLd(lang)} />
       <CatalogProvider value={cat}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-2 focus:text-background">{d.nav.skip}</a>
+        {lang === "he" && (
+          <aside aria-label="אתר הדגמה" className="flex flex-wrap items-center justify-center gap-x-3 bg-[#102b26] px-3 py-1 text-center text-sm text-white">
+            <span>חנות לדוגמה של תבל · להמחשה בלבד</span>
+            <Link href="/q1" prefetch={false} className="inline-flex min-h-11 items-center font-semibold text-[#c6f9db] underline underline-offset-4">מערכת ההזמנות לבתי דפוס</Link>
+          </aside>
+        )}
         <header className="pointer-events-none sticky top-0 z-40">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 *:pointer-events-auto md:flex-nowrap md:gap-4 md:py-2">
             <Link href={href("/")} className="me-auto rounded-full border bg-background/55 px-4 py-2 text-xl font-bold tracking-tight shadow-sm backdrop-blur-md md:me-0">{brand}<span className="text-muted-foreground">.</span></Link>

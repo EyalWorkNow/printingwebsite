@@ -1,3 +1,5 @@
+export const managedPrice = 399;
+
 export const plans = [
   {
     id: "self-managed",
@@ -13,7 +15,7 @@ export const plans = [
   {
     id: "managed",
     name: "אתר עם שירות מנוהל",
-    price: "399 ₪",
+    price: `${managedPrice} ₪`,
     period: "לחודש",
     details: [
       "אנחנו מאחסנים ומתחזקים את האתר ודואגים לאבטחת האתר ופרטי הלקוחות.",
