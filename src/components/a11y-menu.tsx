@@ -61,7 +61,7 @@ export function A11yControls({ labels: t, statementHref }: { labels: Dict["a11y"
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onClick); };
   }, [open]);
 
-  const chip = (on: boolean) => `flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-center text-xs leading-tight transition ${on ? "border-foreground bg-foreground text-background" : "text-foreground/80 hover:border-foreground/40 hover:text-foreground"}`;
+  const chip = (on: boolean) => `flex flex-col items-center justify-center gap-1.5 wrap-anywhere rounded-xl border p-3 text-center text-xs leading-tight transition ${on ? "border-foreground bg-foreground text-background" : "text-foreground/80 hover:border-foreground/40 hover:text-foreground"}`;
 
   return (
     <>
@@ -81,7 +81,7 @@ export function A11yControls({ labels: t, statementHref }: { labels: Dict["a11y"
 
             <div className="space-y-2">
               <p className="flex items-center gap-2 text-sm text-muted-foreground"><Type className="h-4 w-4" /> {t.textSize}</p>
-              <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={t.textSize}>
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,2.75rem),1fr))] gap-1.5" role="radiogroup" aria-label={t.textSize}>
                 {SIZES.map((z) => <button key={z} type="button" role="radio" aria-checked={s.size === z} onClick={() => set({ size: z })} className={`rounded-lg border py-2 text-sm tabular-nums ${s.size === z ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40"}`}>{z}%</button>)}
               </div>
             </div>
