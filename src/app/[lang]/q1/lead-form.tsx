@@ -7,7 +7,7 @@ import { plans } from "./plans";
 import { campaignEvent } from "./campaign-tracking";
 import styles from "./sales.module.css";
 
-const field = "w-full rounded-xl border border-[#81968a] bg-white text-[#122521] px-4 py-3 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const field = "w-full rounded-xl border border-input bg-background text-foreground px-4 py-3 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export function LeadForm({ preview }: { preview: boolean }) {
   const [result, action, pending] = useActionState(submitLead, null, "/q1");
@@ -25,7 +25,7 @@ export function LeadForm({ preview }: { preview: boolean }) {
 
   if (result?.status === "sent" || result?.status === "preview") {
     return (
-      <p ref={confirmation} role="status" tabIndex={-1} className="flex items-center gap-3 rounded-xl border border-[#81968a] bg-white p-4 font-medium">
+      <p ref={confirmation} role="status" tabIndex={-1} className="flex items-center gap-3 rounded-xl border border-border bg-background p-4 font-medium">
         <Check aria-hidden="true" className="size-5 shrink-0" />
         {result.status === "preview" ? "הטופס תקין. זו תצוגה מקדימה, ולכן הפרטים לא נשלחו." : "תודה! הפרטים התקבלו ונחזור אליכם בהקדם."}
       </p>

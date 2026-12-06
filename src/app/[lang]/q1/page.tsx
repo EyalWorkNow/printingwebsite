@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpLeft, Check, ClipboardList, ImageUp, MessageCircle, Plus, Sparkles, Tags } from "lucide-react";
+import { ArrowDown, ArrowUpLeft, Check, ClipboardList, ImageUp, MessageCircle, Sparkles, Tags } from "lucide-react";
 import { notFound } from "next/navigation";
+import { FaqList } from "@/components/faq-list";
+import { GlowCard } from "@/components/glow-card";
+import { PrintHeroAccent } from "@/components/print-hero-accent";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getLocale } from "@/i18n/server";
 import { CampaignTracking } from "./campaign-tracking";
 import { OrderDemo, SavingsCalculator } from "./interactive";
@@ -9,7 +14,6 @@ import { LeadForm } from "./lead-form";
 import { plans } from "./plans";
 import styles from "./sales.module.css";
 
-const title = "אתם מדפיסים. המערכת מטפלת בהזמנות.";
 const description = "מערכת מכירות והזמנות לבתי דפוס ושילוט: הלקוחות בוחרים מפרט, מקבלים מחיר לפי המחירון שלכם ומצרפים גרפיקה עם הדמיה.";
 const demo = "/q1/showcase";
 const whatsapp = "https://wa.me/972539328311?text=" + encodeURIComponent("היי תבל, אשמח לראות איך מערכת ההזמנות יכולה להתאים לבית הדפוס שלי.");
@@ -18,7 +22,7 @@ export const metadata: Metadata = {
   title: "מערכת מכירות והזמנות לבתי דפוס | תבל",
   description,
   alternates: { canonical: "https://dfus.tevel.space/q1" },
-  openGraph: { title, description, url: "https://dfus.tevel.space/q1", type: "website", locale: "he_IL", images: [{ url: "/img/set-flatlay.webp", alt: "מוצרי דפוס ממותגים" }] },
+  openGraph: { title: "אתם מדפיסים. המערכת מטפלת בהזמנות.", description, url: "https://dfus.tevel.space/q1", type: "website", locale: "he_IL", images: [{ url: "/img/set-flatlay.webp", alt: "מוצרי דפוס ממותגים" }] },
 };
 
 const features = [
@@ -28,12 +32,19 @@ const features = [
   { icon: Sparkles, title: "נציג מכירות AI באתר", copy: "הלקוחות יכולים לתאר מה הם צריכים בצ׳אט ולקבל הכוונה למוצרים ולהצעת מחיר לפי הקטלוג." },
 ];
 
+const products = [
+  ["/img/hoodie.webp", "קפוצ׳ון ממותג"],
+  ["/img/sticker.webp", "מדבקות"],
+  ["/img/mug.webp", "ספל ממותג"],
+  ["/img/rollup.webp", "רול־אפ"],
+  ["/img/tote.webp", "תיק בד ממותג"],
+  ["/img/business-card.webp", "כרטיסי ביקור"],
+];
+
 const steps = [
-  ["בחירת מוצר", "הלקוח בוחר מה להדפיס ומגדיר מידה, חומר, גימור וכמות."],
-  ["חישוב מחיר", "המערכת מחשבת את המחיר לפי המחירון שהוגדר לבית הדפוס."],
-  ["קובץ והדמיה", "הלקוח מצרף גרפיקה ורואה איך היא נראית על המוצר."],
-  ["הזמנה ובדיקת קבצים", "המפרט והקובץ מגיעים יחד. בית הדפוס בודק לפני הייצור."],
-  ["תשלום ומסירה", "מחברים סליקה לפי בחירתכם. משלוח ניתן לחיבור לפי הצורך."],
+  ["הלקוח בוחר ומקבל מחיר", "כמות, מידה, חומר וגימור. המחיר מתעדכן לפי המחירון שלכם."],
+  ["הלקוח מצרף גרפיקה", "במוצרים תומכים אפשר לראות את הגרפיקה על המוצר לפני שליחת ההזמנה."],
+  ["אתם מקבלים הזמנה מסודרת", "המפרט והקבצים מחכים לכם יחד לבדיקה לפני הייצור."],
 ];
 
 const setup = [
@@ -63,53 +74,63 @@ export default async function LandingPage() {
       <a className={styles.skip} href="#main">דלגו לתוכן</a>
       <header className={styles.nav}>
         <div className={styles.shell + " " + styles.navInner}>
-          <Link href="/q1" prefetch={false} className={styles.wordmark} aria-label="תבל דפוס, ראש הדף"><span className={styles.brandMark} aria-hidden="true"><i /><i /><i /></span><span>תבל <b>דפוס</b></span></Link>
-          <nav aria-label="כותרת הדף">
+          <Link href="/" prefetch={false} className={styles.wordmark} aria-label="דפוס, דף הבית">דפוס<span>.</span></Link>
+          <nav aria-label="ניווט בדף">
             <a href="#workflow" data-q1-event="campaign_cta" data-q1-label="nav_workflow">איך זה עובד</a>
             <a href="#pricing" data-q1-event="campaign_cta" data-q1-label="nav_pricing">מסלולים</a>
+            <a href="#faq">שאלות נפוצות</a>
           </nav>
-          <a className={styles.navCta} href="#contact" data-q1-event="campaign_cta" data-q1-label="nav_contact">שיחת התאמה <ArrowUpLeft size={16} aria-hidden="true" /></a>
+          <div className={styles.navActions}>
+            <ThemeToggle className={styles.themeToggle} />
+            <a className={styles.navCta} href="#contact" data-q1-event="campaign_cta" data-q1-label="nav_contact">שיחת התאמה <ArrowUpLeft size={16} aria-hidden="true" /></a>
+          </div>
         </div>
       </header>
 
       <main id="main">
-        <section className={styles.hero}>
-          <div className={styles.shell + " " + styles.heroGrid}>
-            <div className={styles.heroCopy}>
-              <p className={styles.eyebrow}><span /> מערכת מכירות והזמנות לבתי דפוס ושילוט</p>
-              <h1>אתם מדפיסים. <strong>המערכת מטפלת בהזמנות.</strong></h1>
-              <p className={styles.intro}>הלקוחות בוחרים מפרט, מקבלים מחיר לפי המחירון שלכם ומצרפים גרפיקה עם הדמיה. אתם מקבלים הזמנה עם המפרט והקובץ, בלי לאסוף כל פרט בהודעה נפרדת.</p>
-              <div className={styles.buttons}>
-                <a className={styles.primary} href="#contact" data-q1-event="campaign_cta" data-q1-label="hero_contact">תאמו שיחת התאמה <ArrowUpLeft size={18} aria-hidden="true" /></a>
-                <a className={styles.secondary} href="#demo" data-q1-event="campaign_cta" data-q1-label="hero_demo">נסו את ההדגמה <ArrowDown size={17} aria-hidden="true" /></a>
-              </div>
-              <a className={styles.heroWhatsApp} href={whatsapp} target="_blank" rel="noopener noreferrer" data-q1-event="campaign_whatsapp" data-q1-label="hero_whatsapp"><MessageCircle size={17} aria-hidden="true" /> דברו איתנו בוואטסאפ<span className="sr-only"> (נפתח בלשונית חדשה)</span></a>
-              <p className={styles.heroNote}><Check size={16} aria-hidden="true" /> לפי המחירון שלכם <span aria-hidden="true">·</span> הזמנת ניסיון יחד לפני ההשקה</p>
+        <section className={styles.hero} aria-labelledby="headline">
+          <div className={styles.shell}>
+            <p className={styles.eyebrow}>מערכת הזמנות לבתי דפוס ועסקי שילוט</p>
+            <h1 id="headline">אתם מדפיסים.<br /><PrintHeroAccent>המערכת מטפלת בהזמנות.</PrintHeroAccent></h1>
+            <p className={styles.intro}>הלקוחות בוחרים מוצר ומקבלים מחיר לפי המחירון שלכם. הם מצרפים גרפיקה ושולחים הזמנה, ואתם מקבלים את המפרט והקבצים יחד.</p>
+            <div className={styles.buttons}>
+              <a className={styles.primary} href="#contact" data-q1-event="campaign_cta" data-q1-label="hero_contact">תאמו שיחת התאמה <ArrowUpLeft size={17} aria-hidden="true" /></a>
+              <a className={styles.secondary} href="#workflow" data-q1-event="campaign_cta" data-q1-label="hero_demo">נסו את ההדגמה <ArrowDown size={16} aria-hidden="true" /></a>
             </div>
-            <OrderDemo />
           </div>
+          <div className={styles.productStrip} dir="ltr" aria-hidden="true">
+            {products.map(([src, name]) => (
+              <div className={styles.heroProduct} key={src}>
+                <Image src={src} alt="" fill sizes="(max-width: 740px) 135px, 220px" />
+                <span dir="rtl">{name}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="workflow" className={`${styles.shell} ${styles.section} ${styles.workflowGrid}`} aria-labelledby="workflow-heading">
+          <div>
+            <h2 id="workflow-heading">איך הזמנה נכנסת לעסק?</h2>
+            <ol className={styles.steps}>
+              {steps.map(([name, copy], i) => (
+                <li key={name}><span aria-hidden="true">0{i + 1}</span><div><h3>{name}</h3><p>{copy}</p></div></li>
+              ))}
+            </ol>
+            <Link href="/" prefetch={false} className={styles.textButton} data-q1-event="campaign_demo" data-q1-label="live_catalog">לחנות ההדגמה המלאה <ArrowUpLeft size={16} aria-hidden="true" /></Link>
+          </div>
+          <GlowCard inner="p-0"><OrderDemo /></GlowCard>
         </section>
 
         <section className={styles.shell + " " + styles.section} aria-labelledby="feature-heading">
-          <p className={styles.kicker}>מה המערכת עושה</p>
-          <h2 id="feature-heading">פחות בירורים. יותר הזמנות מסודרות.</h2>
+          <h2 id="feature-heading">מה המערכת כוללת?</h2>
           <div className={styles.features}>
-            {features.map(({ icon: Icon, title, copy }) => <article key={title} className={styles.feature}><Icon size={24} aria-hidden="true" /><h3>{title}</h3><p>{copy}</p></article>)}
+            {features.map(({ icon: Icon, title, copy }) => (
+              <GlowCard key={title} inner={styles.feature}>
+                <Icon size={22} aria-hidden="true" /><h3>{title}</h3><p>{copy}</p>
+              </GlowCard>
+            ))}
           </div>
-        </section>
-
-        <section id="workflow" className={styles.workflow} aria-labelledby="workflow-heading">
-          <div className={styles.shell + " " + styles.section}>
-            <p className={styles.kicker}>מסלול הזמנה</p>
-            <h2 id="workflow-heading">מבחירת המוצר ועד למסירה.</h2>
-            <ol className={styles.steps}>
-              {steps.map(([name, copy], i) => <li key={name}><span aria-hidden="true">0{i + 1}</span><h3>{name}</h3><p>{copy}</p></li>)}
-            </ol>
-            <div className={styles.demoStrip}>
-              <p><b>רוצים לראות איך החנות נראית בפועל?</b><br />אפשר להתנסות במסלול לדוגמה או לצפות ב<Link className={styles.storeLink} href="/" prefetch={false} data-q1-event="campaign_demo" data-q1-label="live_catalog">חנות ההדגמה המלאה</Link>.</p>
-              <Link className={styles.outline} href={demo} prefetch={false} data-q1-event="campaign_demo" data-q1-label="storefront">פתחו את אתר ההדגמה <ArrowUpLeft size={16} aria-hidden="true" /></Link>
-            </div>
-          </div>
+          <Link className={styles.textButton} href={demo} prefetch={false} data-q1-event="campaign_demo" data-q1-label="storefront">פתחו את אתר ההדגמה <ArrowUpLeft size={16} aria-hidden="true" /></Link>
         </section>
 
         <section className={styles.shell + " " + styles.section} aria-labelledby="calculator-heading">
@@ -118,19 +139,18 @@ export default async function LandingPage() {
 
         <section id="pricing" className={styles.workflow} aria-labelledby="pricing-heading">
           <div className={styles.shell + " " + styles.section}>
-            <p className={styles.kicker}>מסלולים</p>
-            <h2 id="pricing-heading">מי מנהל את המערכת ביום־יום?</h2>
+            <h2 id="pricing-heading">מסלולים ומחירים</h2>
             <p className={styles.sub}>בשני המסלולים מתחילים עם קטלוג פתיחה והזמנת ניסיון. ההבדל הוא מי מתחזק ומעדכן אחרי ההשקה.</p>
             <div className={styles.planGrid}>
               {plans.map(({ id, name, price, period, details }) => {
                 const managed = id === "managed";
-                return <article key={id} className={`${styles.plan} ${managed ? styles.managed : ""}`}>
+                return <GlowCard key={id} inner={styles.plan}>
                   <p className={styles.planLabel}>{managed ? "תבל מתחזקת" : "אתם מנהלים"}</p>
                   <h3>{name}</h3>
                   <p className={styles.price}><bdi>{price}</bdi> <span>{period}</span></p>
                   <ul>{details.map((detail) => <li key={detail}><Check size={17} aria-hidden="true" />{detail}</li>)}</ul>
                   <a className={managed ? styles.primary : styles.outline} href="#contact" data-q1-event="campaign_cta" data-q1-label={`plan_${id}`} data-q1-plan={id}>{managed ? "אני רוצה שירות מנוהל" : "אני רוצה ניהול עצמי"}<ArrowUpLeft size={16} aria-hidden="true" /></a>
-                </article>;
+                </GlowCard>;
               })}
             </div>
             <div className={styles.setup}>
@@ -141,24 +161,23 @@ export default async function LandingPage() {
           </div>
         </section>
 
-        <section className={styles.shell + " " + styles.section + " " + styles.faq} aria-labelledby="faq-heading">
-          <div><p className={styles.kicker}>שאלות נפוצות</p><h2 id="faq-heading">לפני שמחליטים.</h2></div>
-          <div>{faq.map(([question, answer]) => <details key={question}><summary>{question}<Plus size={19} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
+        <section id="faq" className={styles.shell + " " + styles.section + " " + styles.faq} aria-labelledby="faq-heading">
+          <h2 id="faq-heading">שאלות נפוצות</h2>
+          <FaqList items={faq.map(([q, a]) => ({ q, a }))} />
         </section>
 
         <section id="contact" className={styles.contact} aria-labelledby="contact-heading">
           <div className={styles.shell + " " + styles.section + " " + styles.contactGrid}>
             <div>
-              <p className={styles.kicker}>מדברים עם תבל</p>
               <h2 id="contact-heading">בואו נראה איך זה יעבוד עם המחירון שלכם.</h2>
               <p>ספרו לנו מה אתם מדפיסים ואיך הזמנות מגיעות היום. נבדוק יחד מה אפשר להעביר למסלול אוטומטי ומה כדאי להשאיר לבדיקה שלכם.</p>
               <a className={styles.secondary} href={whatsapp} target="_blank" rel="noopener noreferrer" data-q1-event="campaign_whatsapp" data-q1-label="contact_whatsapp"><MessageCircle size={19} aria-hidden="true" /> לדבר עם תבל בוואטסאפ<span className="sr-only"> (נפתח בלשונית חדשה)</span></a>
             </div>
-            <div className={styles.formBox}>
+            <GlowCard inner={styles.formBox}>
               <h3>נחזור אליכם לתיאום שיחה</h3>
               <LeadForm preview={preview} />
               <p className={styles.formNote}>נשתמש בפרטים כדי לחזור אליכם בנוגע לפנייה. <a href="https://www.tevel.space/legal/privacy">מדיניות פרטיות</a></p>
-            </div>
+            </GlowCard>
           </div>
         </section>
       </main>

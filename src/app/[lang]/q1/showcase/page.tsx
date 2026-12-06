@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft } from "lucide-react";
 import { notFound } from "next/navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getLocale } from "@/i18n/server";
 import { OrderDemo } from "../interactive";
 import styles from "../sales.module.css";
@@ -23,8 +24,8 @@ export default async function Showcase() {
   if (await getLocale() !== "he") notFound();
   return <div className={styles.page} dir="rtl" data-q1-preview="true">
     <header className={styles.nav}><div className={`${styles.shell} ${styles.navInner}`}>
-      <strong className={styles.wordmark}>תבל דפוס</strong>
-      <Link className={styles.navCta} href="/q1#contact" prefetch={false}>שיחת התאמה <ArrowUpLeft size={16} aria-hidden="true" /></Link>
+      <Link href="/" prefetch={false} className={styles.wordmark}>דפוס<span>.</span></Link>
+      <div className={styles.navActions}><ThemeToggle className={styles.themeToggle} /><Link className={styles.navCta} href="/q1#contact" prefetch={false}>שיחת התאמה <ArrowUpLeft size={16} aria-hidden="true" /></Link></div>
     </div></header>
     <main className={`${styles.shell} ${styles.section}`}>
       <p className={styles.kicker}>אתר הדגמה · להמחשה בלבד</p>

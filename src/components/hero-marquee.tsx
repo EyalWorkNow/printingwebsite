@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
+import { PrintHeroAccent } from "./print-hero-accent";
 
 // Home hero: word-by-word title, text, CTAs, and an endless strip of product cards.
 // Hover/focus a card → product name, lowest unit price and a details link; the strip pauses while the pointer is on it.
@@ -26,7 +27,7 @@ export function HeroMarquee(p: Props) {
         {/* the gradient line animates as one piece: Safari (iOS) can't paint background-clip:text into animated child
             elements, so per-word spans inside the gradient left the text fully transparent */}
         <motion.span variants={FADE} className="inline-block">
-          <span className="bg-gradient-to-l from-[#b23d8a] via-[#9a6200] to-[#3f7020] bg-clip-text text-transparent dark:from-[#dd7bbb] dark:via-[#d79f1e] dark:to-[#5a922c]">{p.title2}</span>
+          <PrintHeroAccent>{p.title2}</PrintHeroAccent>
         </motion.span>
       </motion.h1>
       <motion.p initial="hidden" animate="show" variants={FADE} transition={{ delay: 0.5 }} className="mt-6 max-w-xl text-muted-foreground md:text-lg">{p.text}</motion.p>
