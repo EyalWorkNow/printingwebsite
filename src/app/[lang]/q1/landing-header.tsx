@@ -47,7 +47,7 @@ export function LandingHeader() {
       <header className={styles.nav}>
         <div className={`${styles.shell} ${styles.landingNav}`}>
           <Link href="/" prefetch={false} className={styles.wordmark} aria-label="דפוס, דף הבית">דפוס<span>.</span></Link>
-          <div className={styles.liquidNav}>
+          <div className={`nv-dock ${styles.liquidNav}`}>
             <LiquidNav items={items} active={active} onPick={setActive} label="ניווט בדף" />
           </div>
           <div className={styles.navActions}>

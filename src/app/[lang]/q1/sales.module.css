@@ -54,7 +54,7 @@
 .floatingCall {
   position: fixed;
   inset-inline-end: max(.8rem, env(safe-area-inset-left));
-  inset-block-end: calc(.85rem + env(safe-area-inset-bottom));
+  inset-block-end: calc(.85rem + env(safe-area-inset-bottom) + var(--dock-h, 0px));
   z-index: 40;
   display: grid;
   place-items: center;
@@ -241,22 +241,37 @@
   .features { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 }
 
+@media (max-width: 767px) {
+  .landingNav {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "brand actions";
+    gap: .35rem;
+    padding-block: .45rem;
+  }
+
+  .liquidNav {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: calc(4svh + env(safe-area-inset-bottom) + var(--fab-offset, 0px));
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+    justify-self: stretch;
+    pointer-events: none;
+  }
+
+  .footer { padding-bottom: 5.25rem; }
+}
+
 @media (max-width: 740px) {
   .shell { width: calc(100% - 2rem); }
   .navInner { min-height: 3.65rem; flex-wrap: wrap; gap: .35rem; padding-block: .25rem; }
-  .landingNav {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "brand actions" "links links";
-    gap: .55rem .35rem;
-    padding-block: .45rem;
-  }
   .navCta { padding-inline: .7rem; font-size: .87rem; }
   .navActions { flex-wrap: wrap; max-width: 100%; }
   .workflowGrid, .calcGrid, .contactGrid, .planGrid, .gallery { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-top: 2rem; }
   .productStrip { margin-top: 1.35rem; }
   .feature { padding: .85rem; }
-  .footer { padding-bottom: 4.75rem; }
 }
 
 @media (max-width: 390px) {
