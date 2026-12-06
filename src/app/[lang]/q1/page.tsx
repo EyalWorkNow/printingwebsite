@@ -6,11 +6,11 @@ import { notFound } from "next/navigation";
 import { FaqList } from "@/components/faq-list";
 import { GlowCard } from "@/components/glow-card";
 import { PrintHeroAccent } from "@/components/print-hero-accent";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { getI18n } from "@/i18n/server";
 import { CampaignTracking } from "./campaign-tracking";
 import { OrderDemo, SavingsCalculator } from "./interactive";
 import { LeadForm } from "./lead-form";
+import { LandingHeader } from "./landing-header";
 import { plans } from "./plans";
 import styles from "./sales.module.css";
 
@@ -70,23 +70,10 @@ export default async function LandingPage() {
   const preview = process.env.VERCEL_ENV === "preview";
 
   return (
-    <div className={styles.page} dir="rtl" data-q1-preview={preview ? "true" : undefined}>
+    <div id="top" className={styles.page} dir="rtl" data-q1-preview={preview ? "true" : undefined}>
       <CampaignTracking />
       <a className={styles.skip} href="#main">דלגו לתוכן</a>
-      <header className={styles.nav}>
-        <div className={styles.shell + " " + styles.navInner}>
-          <Link href="/" prefetch={false} className={styles.wordmark} aria-label="דפוס, דף הבית">דפוס<span>.</span></Link>
-          <nav aria-label="ניווט בדף">
-            <a href="#workflow" data-q1-event="campaign_cta" data-q1-label="nav_workflow">איך זה עובד</a>
-            <a href="#pricing" data-q1-event="campaign_cta" data-q1-label="nav_pricing">מסלולים</a>
-            <a href="#faq">שאלות נפוצות</a>
-          </nav>
-          <div className={styles.navActions}>
-            <ThemeToggle className={styles.themeToggle} />
-            <a className={styles.navCta} href="#contact" data-q1-event="campaign_cta" data-q1-label="nav_contact">שיחת התאמה <ArrowUpLeft size={16} aria-hidden="true" /></a>
-          </div>
-        </div>
-      </header>
+      <LandingHeader />
 
       <main id="main">
         <section className={styles.hero} aria-labelledby="headline">

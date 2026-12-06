@@ -33,20 +33,41 @@
   min-height: 4.4rem;
 }
 
-.nav nav {
-  display: flex;
+.landingNav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "brand links actions";
   align-items: center;
-  gap: .4rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding-inline: .35rem;
+  min-height: 4.4rem;
+  gap: .65rem;
 }
 
-.nav nav a, .footer a { display: inline-flex; align-items: center; min-height: 44px; }
-.nav nav a { padding-inline: .65rem; color: var(--muted-foreground); font-size: .9rem; }
-.nav nav a:hover, .footer a:hover { color: var(--foreground); }
+.landingNav .wordmark { grid-area: brand; justify-self: start; }
+.liquidNav { grid-area: links; justify-self: center; min-width: 0; }
+.landingNav .navActions { grid-area: actions; justify-self: end; }
+.liquidNav :global(.nimbus-item) { min-height: 44px; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer a:hover { color: var(--foreground); }
 .navActions { display: flex; align-items: center; gap: .45rem; }
 .navActions .themeToggle { width: 44px; height: 44px; border-radius: 999px; }
+
+.floatingCall {
+  position: fixed;
+  inset-inline-end: max(.8rem, env(safe-area-inset-left));
+  inset-block-end: calc(.85rem + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: 0 3px 14px #0004;
+}
+
+.floatingCall:hover { opacity: .86; }
 
 .wordmark {
   display: inline-flex;
@@ -223,7 +244,12 @@
 @media (max-width: 740px) {
   .shell { width: calc(100% - 2rem); }
   .navInner { min-height: 3.65rem; flex-wrap: wrap; gap: .35rem; padding-block: .25rem; }
-  .nav nav { display: none; }
+  .landingNav {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "brand actions" "links links";
+    gap: .55rem .35rem;
+    padding-block: .45rem;
+  }
   .navCta { padding-inline: .7rem; font-size: .87rem; }
   .navActions { flex-wrap: wrap; max-width: 100%; }
   .workflowGrid, .calcGrid, .contactGrid, .planGrid, .gallery { grid-template-columns: minmax(0, 1fr); }
