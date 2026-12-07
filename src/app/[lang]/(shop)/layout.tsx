@@ -8,7 +8,7 @@ import { Chat } from "@/components/chat";
 import { A11yMenu } from "@/components/a11y-menu";
 import { Tracker } from "@/components/tracker";
 import { NewsletterForm } from "@/components/newsletter-form";
-import { LanguagePicker } from "@/components/language-picker";
+import { HebrewMarketLink, LanguagePicker } from "@/components/language-picker";
 import { I18nProvider } from "@/i18n/client";
 import { getI18n } from "@/i18n/server";
 
@@ -34,6 +34,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/[lang]">) {
             <Link href={href("/")} className="me-auto rounded-full border bg-background/55 px-4 py-2 text-xl font-bold tracking-tight shadow-sm backdrop-blur-md md:me-0">{brand}<span className="text-muted-foreground">.</span></Link>
             {/* mobile: docked at the bottom of the screen (above the product page's price bar via --fab-offset); desktop: in the header */}
             <div className="nv-dock pointer-events-none! flex justify-center max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4svh+env(safe-area-inset-bottom)+var(--fab-offset,0rem))] max-md:z-40 md:flex-1"><ShopNav /></div>
+            {lang !== "he" && <HebrewMarketLink />}
             <ShopActions />
           </div>
         </header>

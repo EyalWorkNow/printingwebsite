@@ -1,28 +1,33 @@
+import { campaignCopy, type CampaignLocale } from "./copy";
+
 export const managedPrice = 399;
 
-export const plans = [
-  {
-    id: "self-managed",
-    name: "אתר בניהול עצמי",
-    price: "4,500 ₪",
-    period: "תשלום חד־פעמי",
-    details: [
-      "אנחנו מקימים את האתר ומעבירים אותו אליכם.",
-      "האתר שלכם. אתם מנהלים ומתחזקים אותו באופן עצמאי.",
-      "דומיין סטנדרטי ותיבת מייל עסקית אחת כלולים לשנה הראשונה.",
-    ],
-  },
-  {
-    id: "managed",
-    name: "אתר עם שירות מנוהל",
-    price: `${managedPrice} ₪`,
-    period: "לחודש",
-    details: [
-      "אנחנו מאחסנים ומתחזקים את האתר ודואגים לאבטחת האתר ופרטי הלקוחות.",
-      "דומיין סטנדרטי ותיבת מייל עסקית אחת כלולים כל עוד המנוי פעיל.",
-      "שירות בוואטסאפ 24/7 לעדכון מלאי ומחירים, להוספת מוצרים ולעריכת מוצרים קיימים.",
-      "כתובת אחת לטיפול בתקלות בתשלום, בהזמנות ובהעלאת קבצים, כולל תיאום מול הספקים לפי הצורך.",
-      "מערכת CRM לניהול הזמנות ולקוחות נמצאת בפיתוח, לצד יכולות נוספות לפלטפורמה.",
-    ],
-  },
-] as const;
+export function campaignPlans(lang: CampaignLocale) {
+  const t = campaignCopy[lang];
+  return [
+    {
+      id: "self-managed",
+      name: t.selfName,
+      price: "4,500 ₪",
+      period: t.selfPeriod,
+      details: [
+        t.self1,
+        t.self2,
+        t.self3,
+      ],
+    },
+    {
+      id: "managed",
+      name: t.managedName,
+      price: `${managedPrice} ₪`,
+      period: t.managedPeriod,
+      details: [
+        t.managed1,
+        t.managed2,
+        t.managed3,
+        t.managed4,
+        t.managed5,
+      ],
+    },
+  ] as const;
+}

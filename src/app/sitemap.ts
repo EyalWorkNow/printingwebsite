@@ -4,6 +4,7 @@ import { liveProducts } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-store";
 import { DEFAULT_LOCALE, LOCALES, localePath } from "@/i18n/config";
 import { hreflang } from "@/lib/seo";
+import { campaignLocales, campaignPath } from "./[lang]/q1/copy";
 
 const site = SITE_URL;
 
@@ -22,5 +23,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return src ? [`${site}${src}`] : undefined;
   };
   const priority = (p: string) => (p === "/" ? 1 : p === "/products" || p.startsWith("/c/") ? 0.9 : p.startsWith("/p/") ? 0.8 : 0.4);
-  return paths.flatMap((p) => LOCALES.map((l) => ({ url: `${site}${localePath(l, p)}`, alternates: { languages: languages(p) }, images: image(p), priority: priority(p), changeFrequency: p.startsWith("/p/") || p.startsWith("/c/") ? "weekly" as const : "monthly" as const })));
+  const campaignLanguages = { ...Object.fromEntries(campaignLocales.map((lang) => [lang, `${site}${campaignPath(lang)}`])), "x-default": `${site}${campaignPath("he")}` };
+  return [
+    ...paths.flatMap((p) => LOCALES.map((l) => ({ url: `${site}${localePath(l, p)}`, alternates: { languages: languages(p) }, images: image(p), priority: priority(p), changeFrequency: p.startsWith("/p/") || p.startsWith("/c/") ? "weekly" as const : "monthly" as const }))),
+    ...campaignLocales.map((lang) => ({ url: `${site}${campaignPath(lang)}`, alternates: { languages: campaignLanguages } })),
+  ];
 }

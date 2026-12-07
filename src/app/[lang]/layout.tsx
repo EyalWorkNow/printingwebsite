@@ -23,8 +23,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const lang = await getLocale();
   return (
-    <html lang={lang} dir={LOCALE_META[lang].dir} className={`${heebo.variable} h-full antialiased`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + A11Y_SCRIPT }} /></head>
+    <html lang={lang} dir={LOCALE_META[lang].dir} translate={lang === "ar" ? "no" : undefined} className={`${heebo.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {lang === "ar" && <meta name="google" content="notranslate" />}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + A11Y_SCRIPT }} />
+      </head>
       <body className="min-h-full bg-background text-foreground">{children}</body>
     </html>
   );

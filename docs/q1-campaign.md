@@ -1,6 +1,6 @@
 # Tevel Print · Q1 campaign
 
-- Landing page: `/q1` (Hebrew, canonical production URL unchanged).
+- Landing pages: `/q1` (Hebrew), `/en/q1` (English), and `/ar/q1` (colloquial Levantine Arabic). Campaign prices are in ILS across all three pages.
 - Demonstration: `/q1/showcase` (noindex, no signup, order, charge, or upload). Inline artwork previews use browser object URLs only. The Hebrew storefront has a demonstration banner and a link back to the landing page.
 - The calculator shows time value and estimates after the monthly service fee.
 - Commercial terms are read from `src/app/[lang]/q1/plans.ts`; both plan IDs and their terms are unchanged.

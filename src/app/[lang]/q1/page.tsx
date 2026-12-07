@@ -6,91 +6,121 @@ import { notFound } from "next/navigation";
 import { FaqList } from "@/components/faq-list";
 import { GlowCard } from "@/components/glow-card";
 import { PrintHeroAccent } from "@/components/print-hero-accent";
+import { LOCALE_META } from "@/i18n/config";
+import { pageMeta } from "@/lib/seo";
 import { getI18n } from "@/i18n/server";
 import { CampaignTracking } from "./campaign-tracking";
 import { OrderDemo, SavingsCalculator } from "./interactive";
 import { LeadForm } from "./lead-form";
 import { LandingHeader } from "./landing-header";
-import { plans } from "./plans";
+import { campaignPlans } from "./plans";
+import { campaignCopy, campaignLocales, campaignPath, isCampaignLocale, type CampaignLocale } from "./copy";
 import styles from "./sales.module.css";
 
-const description = "מערכת מכירות והזמנות לבתי דפוס ושילוט: הלקוחות בוחרים מפרט, מקבלים מחיר לפי המחירון שלכם ומצרפים גרפיקה עם הדמיה.";
 const demo = "/q1/showcase";
-const whatsapp = "https://wa.me/972539328311?text=" + encodeURIComponent("היי תבל, אשמח לראות איך מערכת ההזמנות יכולה להתאים לבית הדפוס שלי.");
 
-export const metadata: Metadata = {
-  title: "מערכת מכירות והזמנות לבתי דפוס | תבל",
-  description,
-  alternates: { canonical: "https://dfus.tevel.space/q1" },
-  openGraph: { title: "אתם מדפיסים. המערכת מטפלת בהזמנות.", description, url: "https://dfus.tevel.space/q1", type: "website", locale: "he_IL", images: [{ url: "/img/set-flatlay.webp", alt: "מוצרי דפוס ממותגים" }] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang } = await getI18n();
+  if (!isCampaignLocale(lang)) notFound();
+  const t = campaignCopy[lang];
+  const metadata = pageMeta(lang, "/q1", { title: t.metaTitle, description: t.metaDescription });
+  return {
+    ...metadata,
+    alternates: {
+      canonical: campaignPath(lang),
+      languages: { ...Object.fromEntries(campaignLocales.map((locale) => [locale, campaignPath(locale)])), "x-default": campaignPath("he") },
+    },
+    openGraph: {
+      ...metadata.openGraph,
+      title: t.ogTitle,
+      images: [{ url: "/img/set-flatlay.webp", alt: t.imageAlt }],
+      alternateLocale: campaignLocales.filter((locale) => locale !== lang).map((locale) => LOCALE_META[locale].og),
+    },
+  };
+}
 
-const features = [
-  { icon: Tags, title: "מחיר לפי המפרט", copy: "הלקוח בוחר כמות, מידה, חומר וגימור. המחיר מתעדכן לפי הכללים שקבעתם." },
-  { icon: ImageUp, title: "הגרפיקה עם ההזמנה", copy: "הלקוח מצרף קובץ למוצר הנכון. אתם מקבלים אותו יחד עם פרטי ההזמנה." },
-  { icon: ClipboardList, title: "הדמיה לפני ההזמנה", copy: "הלקוח רואה את העיצוב על המוצר. ההדמיה לא מחליפה את בדיקת הקובץ שלכם לפני ייצור." },
-  { icon: Sparkles, title: "נציג מכירות AI באתר", copy: "הלקוחות יכולים לתאר מה הם צריכים בצ׳אט ולקבל הכוונה למוצרים ולהצעת מחיר לפי הקטלוג." },
-];
+function content(lang: CampaignLocale) {
+  const t = campaignCopy[lang];
+  const features = [
+    { icon: Tags, title: t.feature1, copy: t.feature1Copy },
+    { icon: ImageUp, title: t.feature2, copy: t.feature2Copy },
+    { icon: ClipboardList, title: t.feature3, copy: t.feature3Copy },
+    { icon: Sparkles, title: t.feature4, copy: t.feature4Copy },
+  ];
 
-const products = [
-  ["/img/hoodie.webp", "קפוצ׳ון ממותג"],
-  ["/img/sticker.webp", "מדבקות"],
-  ["/img/mug.webp", "ספל ממותג"],
-  ["/img/rollup.webp", "רול־אפ"],
-  ["/img/tote.webp", "תיק בד ממותג"],
-  ["/img/business-card.webp", "כרטיסי ביקור"],
-];
+  const products = [
+    ["/img/hoodie.webp", t.hoodie],
+    ["/img/sticker.webp", t.stickers],
+    ["/img/mug.webp", t.mug],
+    ["/img/rollup.webp", t.rollup],
+    ["/img/tote.webp", t.tote],
+    ["/img/business-card.webp", t.cards],
+  ];
 
-const steps = [
-  ["הלקוח בוחר ומקבל מחיר", "כמות, מידה, חומר וגימור. המחיר מתעדכן לפי המחירון שלכם."],
-  ["הלקוח מצרף גרפיקה", "במוצרים תומכים אפשר לראות את הגרפיקה על המוצר לפני שליחת ההזמנה."],
-  ["אתם מקבלים הזמנה מסודרת", "המפרט והקבצים מחכים לכם יחד לבדיקה לפני הייצור."],
-];
+  const steps = [
+    [t.step1, t.step1Copy],
+    [t.step2, t.step2Copy],
+    [t.step3, t.step3Copy],
+  ];
 
-const setup = [
-  ["קטלוג פתיחה והזמנת ניסיון", "נקים מוצרים ראשונים לפי המחירון שלכם ונבדוק יחד הזמנה מלאה מהנייד לפני ההשקה."],
-  ["דומיין ומייל עסקי", "נרשום דומיין סטנדרטי על שם העסק ונגדיר תיבת מייל עסקית אחת לפי תנאי המסלול."],
-  ["סליקה ומשלוחים", "נחבר את ספק הסליקה שלכם או ספק שאנחנו עובדים איתו. אם תרצו, נחבר גם שירות משלוחים."],
-  ["אחריות על תנאי שימוש ונגישות", "נכין תנאי שימוש מותאמים, נבצע התאמות נגישות ונפרסם הצהרת נגישות בעת המסירה. היקף האחריות לתיקונים ולעדכונים מפורט בהסכם השירות."],
-];
+  const setup = [
+    [t.setup1, t.setup1Copy],
+    [t.setup2, t.setup2Copy],
+    [t.setup3, t.setup3Copy],
+    [t.setup4, t.setup4Copy],
+  ];
 
-const faq = [
-  ["אפשר לבדוק קבצים לפני אישור התשלום?", "בחנות ההדגמה העסק מקבל את ההזמנה והקבצים לבדיקה לפני אישור תשלום. עם חיבור הסליקה נתאם את סדר העבודה שמתאים לעסק שלכם."],
-  ["אנחנו לא עובדים עם מחיר קבוע. זה עדיין מתאים?", "אפשר להתחיל במוצרים שאפשר לתמחר לפי כמות, חומר וגימור. עבודות חריגות שאין להן כלל מחיר יכולות להמשיך דרך הצעת מחיר ידנית."],
-  ["אפשר להתחבר לספק הסליקה שכבר יש לי?", "כן. בהקמה בודקים את החיבור לספק שלכם או לספק שתבל עובדת איתו. גם חיבור משלוחים הוא לבחירתכם."],
-  ["האם ההדמיה מבטיחה שהקובץ מוכן לדפוס?", "לא. ההדמיה נותנת ללקוח תצוגה מוקדמת. עדיין מומלץ לבדוק את הקובץ ואת המפרט לפני הייצור."],
-  ["מי מעדכן מחירים ומוצרים?", "בניהול עצמי אתם מנהלים ומתחזקים את האתר. בשירות מנוהל תבל מטפלת בעדכוני מלאי, מחירים ומוצרים דרך שירות הוואטסאפ, לפי תנאי המסלול."],
-  ["האם זה מחליף מערכת CRM?", "לא. כאן הדגש הוא על קבלת הזמנות. מערכת CRM לניהול הזמנות ולקוחות נמצאת בפיתוח ואינה מוצגת כיכולת זמינה."],
-  ["מה נסכם לפני ההצטרפות?", "נקבע יחד את היקף הקטלוג, נפרט את המחיר והמע״מ ועלויות הספקים אם יש, ונסכם את תנאי השירות ואת הטיפול בנתונים בעת סיומו."],
-];
+  const faq = [
+    [t.faq1, t.faq1Copy],
+    [t.faq2, t.faq2Copy],
+    [t.faq3, t.faq3Copy],
+    [t.faq4, t.faq4Copy],
+    [t.faq5, t.faq5Copy],
+    [t.faq6, t.faq6Copy],
+    [t.faq7, t.faq7Copy],
+  ];
+
+  return { features, products, steps, setup, faq };
+}
 
 export default async function LandingPage() {
   const { lang, href, d } = await getI18n();
-  if (lang !== "he") notFound();
+  if (!isCampaignLocale(lang)) notFound();
+  const t = campaignCopy[lang];
+  const { features, products, steps, setup, faq } = content(lang);
+  const whatsapp = "https://wa.me/972539328311?text=" + encodeURIComponent(t.whatsappMessage);
   const preview = process.env.VERCEL_ENV === "preview";
 
   return (
-    <div id="top" className={styles.page} dir="rtl" data-q1-preview={preview ? "true" : undefined}>
+    <div id="top" className={styles.page} dir={LOCALE_META[lang].dir} data-q1-preview={preview ? "true" : undefined}>
       <CampaignTracking />
-      <a className={styles.skip} href="#main">דלגו לתוכן</a>
-      <LandingHeader />
+      <a className={styles.skip} href="#main">{t.skip}</a>
+      <LandingHeader lang={lang} theme={d.theme} />
+      <nav className={styles.languages} aria-label={t.language}>
+        {campaignLocales.map((locale) => (
+          <Link key={locale} href={campaignPath(locale)} lang={locale} hrefLang={locale} translate="no"
+            aria-current={locale === lang ? "page" : undefined} prefetch={false}>
+            {LOCALE_META[locale].name}
+          </Link>
+        ))}
+      </nav>
 
       <main id="main">
         <section className={styles.hero} aria-labelledby="headline">
           <div className={styles.shell}>
-            <p className={styles.eyebrow}>מערכת הזמנות לבתי דפוס ועסקי שילוט</p>
-            <h1 id="headline">אתם מדפיסים.<br /><PrintHeroAccent>המערכת מטפלת בהזמנות.</PrintHeroAccent></h1>
-            <p className={styles.intro}>הלקוחות בוחרים מוצר ומקבלים מחיר לפי המחירון שלכם. הם מצרפים גרפיקה ושולחים הזמנה, ואתם מקבלים את המפרט והקבצים יחד.</p>
+            <p className={styles.eyebrow}>{t.eyebrow}</p>
+            <h1 id="headline">{t.headline}<br /><PrintHeroAccent>{t.headlineAccent}</PrintHeroAccent></h1>
+            <p className={styles.intro}>{t.intro}</p>
             <div className={styles.buttons}>
-              <a className={styles.primary} href="#contact" data-q1-event="campaign_cta" data-q1-label="hero_contact">תאמו שיחת התאמה <ArrowUpLeft size={17} aria-hidden="true" /></a>
-              <a className={styles.secondary} href="#workflow" data-q1-event="campaign_cta" data-q1-label="hero_demo">נסו את ההדגמה <ArrowDown size={16} aria-hidden="true" /></a>
+              <a className={styles.primary} href="#contact" data-q1-event="campaign_cta" data-q1-label="hero_contact">{t.heroContact} <ArrowUpLeft className={styles.inlineArrow} size={17} aria-hidden="true" /></a>
+              <a className={styles.secondary} href="#workflow" data-q1-event="campaign_cta" data-q1-label="hero_demo">{t.heroDemo} <ArrowDown size={16} aria-hidden="true" /></a>
             </div>
           </div>
           <div className={styles.productStrip} dir="ltr" aria-hidden="true">
             {products.map(([src, name]) => (
               <div className={styles.heroProduct} key={src}>
                 <Image src={src} alt="" fill sizes="(max-width: 740px) 135px, 220px" />
-                <span dir="rtl">{name}</span>
+                <span dir={LOCALE_META[lang].dir}>{name}</span>
               </div>
             ))}
           </div>
@@ -98,19 +128,19 @@ export default async function LandingPage() {
 
         <section id="workflow" className={`${styles.shell} ${styles.section} ${styles.workflowGrid}`} aria-labelledby="workflow-heading">
           <div>
-            <h2 id="workflow-heading">איך הזמנה נכנסת לעסק?</h2>
+            <h2 id="workflow-heading">{t.workflow}</h2>
             <ol className={styles.steps}>
               {steps.map(([name, copy], i) => (
                 <li key={name}><span aria-hidden="true">0{i + 1}</span><div><h3>{name}</h3><p>{copy}</p></div></li>
               ))}
             </ol>
-            <Link href="/" prefetch={false} className={styles.textButton} data-q1-event="campaign_demo" data-q1-label="live_catalog">לחנות ההדגמה המלאה <ArrowUpLeft size={16} aria-hidden="true" /></Link>
+            <Link href={href("/")} prefetch={false} className={styles.textButton} data-q1-event="campaign_demo" data-q1-label="live_catalog">{t.catalog} <ArrowUpLeft className={styles.inlineArrow} size={16} aria-hidden="true" /></Link>
           </div>
-          <GlowCard inner="p-0"><OrderDemo /></GlowCard>
+          <GlowCard inner="p-0"><OrderDemo lang={lang} /></GlowCard>
         </section>
 
         <section className={styles.shell + " " + styles.section} aria-labelledby="feature-heading">
-          <h2 id="feature-heading">מה המערכת כוללת?</h2>
+          <h2 id="feature-heading">{t.featureHeading}</h2>
           <div className={styles.features}>
             {features.map(({ icon: Icon, title, copy }) => (
               <GlowCard key={title} inner={styles.feature}>
@@ -118,53 +148,53 @@ export default async function LandingPage() {
               </GlowCard>
             ))}
           </div>
-          <Link className={styles.textButton} href={demo} prefetch={false} data-q1-event="campaign_demo" data-q1-label="storefront">פתחו את אתר ההדגמה <ArrowUpLeft size={16} aria-hidden="true" /></Link>
+          <Link className={styles.textButton} href={demo} hrefLang="he" prefetch={false} data-q1-event="campaign_demo" data-q1-label="storefront">{t.showcase} <ArrowUpLeft className={styles.inlineArrow} size={16} aria-hidden="true" /></Link>
         </section>
 
         <section className={styles.shell + " " + styles.section} aria-labelledby="calculator-heading">
-          <SavingsCalculator />
+          <SavingsCalculator lang={lang} />
         </section>
 
         <section id="pricing" className={styles.workflow} aria-labelledby="pricing-heading">
           <div className={styles.shell + " " + styles.section}>
-            <h2 id="pricing-heading">מסלולים ומחירים</h2>
-            <p className={styles.sub}>בשני המסלולים מתחילים עם קטלוג פתיחה והזמנת ניסיון. ההבדל הוא מי מתחזק ומעדכן אחרי ההשקה.</p>
+            <h2 id="pricing-heading">{t.pricing}</h2>
+            <p className={styles.sub}>{t.pricingCopy}</p>
             <div className={styles.planGrid}>
-              {plans.map(({ id, name, price, period, details }) => {
+              {campaignPlans(lang).map(({ id, name, price, period, details }) => {
                 const managed = id === "managed";
                 return <GlowCard key={id} inner={styles.plan}>
-                  <p className={styles.planLabel}>{managed ? "תבל מתחזקת" : "אתם מנהלים"}</p>
+                  <p className={styles.planLabel}>{managed ? t.managedLabel : t.selfLabel}</p>
                   <h3>{name}</h3>
                   <p className={styles.price}><bdi>{price}</bdi> <span>{period}</span></p>
                   <ul>{details.map((detail) => <li key={detail}><Check size={17} aria-hidden="true" />{detail}</li>)}</ul>
-                  <a className={managed ? styles.primary : styles.outline} href="#contact" data-q1-event="campaign_cta" data-q1-label={`plan_${id}`} data-q1-plan={id}>{managed ? "אני רוצה שירות מנוהל" : "אני רוצה ניהול עצמי"}<ArrowUpLeft size={16} aria-hidden="true" /></a>
+                  <a className={managed ? styles.primary : styles.outline} href="#contact" data-q1-event="campaign_cta" data-q1-label={`plan_${id}`} data-q1-plan={id}>{managed ? t.managedCta : t.selfCta}<ArrowUpLeft className={styles.inlineArrow} size={16} aria-hidden="true" /></a>
                 </GlowCard>;
               })}
             </div>
             <div className={styles.setup}>
-              <h3>מה מסדרים לפני שעולים לאוויר?</h3>
+              <h3>{t.setupHeading}</h3>
               <dl>{setup.map(([term, copy]) => <div key={term}><dt>{term}</dt><dd>{copy}</dd></div>)}</dl>
-              <p><strong>אחסון ענן לקובצי גרפיקה והפקה:</strong> ניתן להוסיף בתשלום לפי נפח האחסון הדרוש.</p>
+              <p><strong>{t.storage}</strong> {t.storageCopy}</p>
             </div>
           </div>
         </section>
 
         <section id="faq" className={styles.shell + " " + styles.section + " " + styles.faq} aria-labelledby="faq-heading">
-          <h2 id="faq-heading">שאלות נפוצות</h2>
+          <h2 id="faq-heading">{t.faq}</h2>
           <FaqList items={faq.map(([q, a]) => ({ q, a }))} />
         </section>
 
         <section id="contact" className={styles.contact} aria-labelledby="contact-heading">
           <div className={styles.shell + " " + styles.section + " " + styles.contactGrid}>
             <div>
-              <h2 id="contact-heading">בואו נראה איך זה יעבוד עם המחירון שלכם.</h2>
-              <p>ספרו לנו מה אתם מדפיסים ואיך הזמנות מגיעות היום. נבדוק יחד מה אפשר להעביר למסלול אוטומטי ומה כדאי להשאיר לבדיקה שלכם.</p>
-              <a className={styles.secondary} href={whatsapp} target="_blank" rel="noopener noreferrer" data-q1-event="campaign_whatsapp" data-q1-label="contact_whatsapp"><MessageCircle size={19} aria-hidden="true" /> לדבר עם תבל בוואטסאפ<span className="sr-only"> (נפתח בלשונית חדשה)</span></a>
+              <h2 id="contact-heading">{t.contact}</h2>
+              <p>{t.contactCopy}</p>
+              <a className={styles.secondary} href={whatsapp} target="_blank" rel="noopener noreferrer" data-q1-event="campaign_whatsapp" data-q1-label="contact_whatsapp"><MessageCircle size={19} aria-hidden="true" /> {t.whatsappCta}<span className="sr-only"> ({t.newTab})</span></a>
             </div>
             <GlowCard inner={styles.formBox}>
-              <h3>נחזור אליכם לתיאום שיחה</h3>
-              <LeadForm preview={preview} />
-              <p className={styles.formNote}>נשתמש בפרטים כדי לחזור אליכם בנוגע לפנייה. <a href="https://www.tevel.space/legal/privacy">מדיניות פרטיות</a></p>
+              <h3>{t.formHeading}</h3>
+              <LeadForm lang={lang} preview={preview} />
+              <p className={styles.formNote}>{t.privacyCopy} <a href="https://www.tevel.space/legal/privacy">{t.privacy}</a></p>
             </GlowCard>
           </div>
         </section>
@@ -172,10 +202,10 @@ export default async function LandingPage() {
 
       <footer className={styles.footer}>
         <div className={styles.shell}>
-          <span>תבל דפוס · בית תוכנה תבל</span>
-          <nav aria-label="קישורים בתחתית הדף">
+          <span>{t.footerBrand}</span>
+          <nav aria-label={t.footerLinks}>
             <Link href={href("/accessibility")} prefetch={false}>{d.a11y.statement}</Link>
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer" data-q1-event="campaign_whatsapp" data-q1-label="footer_whatsapp">וואטסאפ <ArrowUpLeft size={14} aria-hidden="true" /><span className="sr-only"> (נפתח בלשונית חדשה)</span></a>
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" data-q1-event="campaign_whatsapp" data-q1-label="footer_whatsapp">{t.whatsapp} <ArrowUpLeft className={styles.inlineArrow} size={14} aria-hidden="true" /><span className="sr-only"> ({t.newTab})</span></a>
           </nav>
         </div>
       </footer>
